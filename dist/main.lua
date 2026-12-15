@@ -4,7 +4,7 @@
     | |/ |/ / / _ \/ _  / /_/ // /  
     |__/|__/_/_//_/\_,_/\____/___/
     
-    v1.6.66  |  2026-10-07  |  Roblox UI Library for scripts
+    v1.6.66  |  2026-12-15  |  Roblox UI Library for scripts
     
     To view the source code, see the `src/` folder on the official GitHub repository.
     
@@ -32469,32 +32469,31 @@ end)
 
 local af=ae(game:GetService"UserInputService")
 local ag=ae(game:GetService"Players").LocalPlayer:GetMouse()
-local ah=ae(game:GetService"Workspace").CurrentCamera local ai=
+local ah=ae(game:GetService"Workspace").CurrentCamera
 
-workspace.CurrentCamera
+local ai=a.load't'.New
 
-local aj=a.load't'.New
+local aj=a.load'j'
+local ak=aj.New
+local al=aj.Tween
 
-local ak=a.load'j'
-local al=ak.New
-local am=ak.Tween
+local am=0.67
 
-local an=0.67
+function aa.New(an,ao,ap,aq)
+local ar={}
 
-function aa.New(ao,ap,aq,ar)
-local as={}
-
-if not ap.Callback then
-ar="Menu"
+if not ao.Callback then
+aq="Menu"
 end
 
-ap.UIElements.UIListLayout=al("UIListLayout",{
-Padding=UDim.new(0,aq.MenuPadding/1.5),
+ao.UIElements.UIListLayout=ak("UIListLayout",{
+Padding=UDim.new(0,ap.MenuPadding/1.5),
 FillDirection="Vertical",
 HorizontalAlignment="Center",
+SortOrder=Enum.SortOrder.LayoutOrder,
 })
 
-ap.UIElements.Menu=ak.NewRoundFrame(aq.MenuCorner,"Squircle",{
+ao.UIElements.Menu=aj.NewRoundFrame(ap.MenuCorner,"Squircle",{
 ThemeTag={
 ImageColor3="DropdownBackground",
 },
@@ -32503,28 +32502,27 @@ Size=UDim2.new(1,0,1,0),
 AnchorPoint=Vector2.new(1,0),
 Position=UDim2.new(1,0,0,0),
 },{
-al("UIPadding",{
-PaddingTop=UDim.new(0,aq.MenuPadding),
-PaddingLeft=UDim.new(0,aq.MenuPadding),
-PaddingRight=UDim.new(0,aq.MenuPadding),
-PaddingBottom=UDim.new(0,aq.MenuPadding),
+ak("UIPadding",{
+PaddingTop=UDim.new(0,ap.MenuPadding),
+PaddingLeft=UDim.new(0,ap.MenuPadding),
+PaddingRight=UDim.new(0,ap.MenuPadding),
+PaddingBottom=UDim.new(0,ap.MenuPadding),
 }),
-al("UIListLayout",{
+ak("UIListLayout",{
 FillDirection="Vertical",
-Padding=UDim.new(0,aq.MenuPadding),
+Padding=UDim.new(0,ap.MenuPadding),
 }),
-al("Frame",{
+ak("Frame",{
 BackgroundTransparency=1,
-Size=UDim2.new(1,0,1,ap.SearchBarEnabled and-aq.MenuPadding-aq.SearchBarHeight),
-
+Size=UDim2.new(1,0,1,ao.SearchBarEnabled and-ap.MenuPadding-ap.SearchBarHeight),
 ClipsDescendants=true,
 LayoutOrder=999,
 Name="Frame",
 },{
-al("UICorner",{
-CornerRadius=UDim.new(0,aq.MenuCorner-aq.MenuPadding),
+ak("UICorner",{
+CornerRadius=UDim.new(0,ap.MenuCorner-ap.MenuPadding),
 }),
-al("ScrollingFrame",{
+ak("ScrollingFrame",{
 Size=UDim2.new(1,0,1,0),
 ScrollBarThickness=0,
 ScrollingDirection="Y",
@@ -32533,613 +32531,619 @@ CanvasSize=UDim2.new(0,0,0,0),
 BackgroundTransparency=1,
 ScrollBarImageTransparency=1,
 },{
-ap.UIElements.UIListLayout,
+ao.UIElements.UIListLayout,
 }),
 }),
 })
 
-ap.UIElements.MenuCanvas=al("Frame",{
-Size=UDim2.new(0,ap.MenuWidth,0,300),
+ao.UIElements.MenuCanvas=ak("Frame",{
+Size=UDim2.new(0,ao.MenuWidth,0,300),
 BackgroundTransparency=1,
 Position=UDim2.new(-10,0,-10,0),
 Visible=false,
 Active=false,
-
-Parent=ao.WindUI.DropdownGui,
+Parent=an.WindUI.DropdownGui,
 AnchorPoint=Vector2.new(1,0),
 },{
-ap.UIElements.Menu,
-al("UISizeConstraint",{
+ao.UIElements.Menu,
+ak("UISizeConstraint",{
 MinSize=Vector2.new(170,0),
 MaxSize=Vector2.new(300,400),
 }),
 })
 
 local function RecalculateCanvasSize()
-ap.UIElements.Menu.Frame.ScrollingFrame.CanvasSize=
-UDim2.fromOffset(0,ap.UIElements.UIListLayout.AbsoluteContentSize.Y)
+ao.UIElements.Menu.Frame.ScrollingFrame.CanvasSize=
+UDim2.fromOffset(0,ao.UIElements.UIListLayout.AbsoluteContentSize.Y)
 end
 
 local function RecalculateListSize()
-local at=ao.WindUI.DropdownGui.AbsoluteSize.Y
+local as=an.WindUI.DropdownGui.AbsoluteSize.Y
 
-local au=ap.UIElements.UIListLayout.AbsoluteContentSize.Y/ao.UIScale
-local av=ap.SearchBarEnabled and(aq.SearchBarHeight+(aq.MenuPadding*3))
-or(aq.MenuPadding*2)
-local aw=au+av
+local at=ao.UIElements.UIListLayout.AbsoluteContentSize.Y/an.UIScale
+local au=ao.SearchBarEnabled and(ap.SearchBarHeight+(ap.MenuPadding*3))
+or(ap.MenuPadding*2)
+local av=at+au
 
-if aw>at then
-ap.UIElements.MenuCanvas.Size=
-UDim2.fromOffset(ap.UIElements.MenuCanvas.AbsoluteSize.X,at)
-else
-ap.UIElements.MenuCanvas.Size=
-UDim2.fromOffset(ap.UIElements.MenuCanvas.AbsoluteSize.X,aw)
-end
+ao.UIElements.MenuCanvas.Size=
+UDim2.fromOffset(ao.UIElements.MenuCanvas.AbsoluteSize.X,math.min(av,as))
 end
 
-function UpdatePosition()
-local at=ap.UIElements.Dropdown or ap.DropdownFrame.UIElements.Main
-local au=ap.UIElements.MenuCanvas
-
-local av=ah.ViewportSize.Y
--(at.AbsolutePosition.Y+at.AbsoluteSize.Y)
--aq.MenuPadding
--54
-local aw=au.AbsoluteSize.Y+aq.MenuPadding
-
-local ax=-54
-if av<aw then
-ax=aw-av-54
-end
-
-au.Position=UDim2.new(
-0,
-at.AbsolutePosition.X+at.AbsoluteSize.X,
-0,
-at.AbsolutePosition.Y+at.AbsoluteSize.Y-ax+(aq.MenuPadding*2)
-)
-end
-
-local at
-
-function as.Display(au)
-local av=ap.Values
-local aw=""
-
-if ap.Multi then
-local ax={}
-if typeof(ap.Value)=="table"then
-for ay,az in ipairs(ap.Value)do
-local aA=typeof(az)=="table"and az.Title or az
-ax[aA]=true
-end
-end
-
-for ay,az in ipairs(av)do
-local aA=typeof(az)=="table"and az.Title or az
-if ax[aA]then
-aw=aw..aA..", "
-end
-end
-
-if#aw>0 then
-aw=aw:sub(1,#aw-2)
-end
-else
-aw=typeof(ap.Value)=="table"and(ap.Value.Title or ap.Value[1])
-or ap.Value
-or""
-end
-
-if ap.UIElements.Dropdown then
-ap.UIElements.Dropdown.Frame.Frame.TextLabel.Text=(aw==""and"--"or aw)
-end
-end
-
-local function Callback(au)
-as:Display()
-if ap.Locked then
-return
-end
-
-if ap.Callback then
-task.spawn(function()
-if ap.Locked then
-return
-end
-ak.SafeCallback(ap.Callback,ap.Value)
-end)
-else
-task.spawn(function()
-if ap.Locked then
-return
-end
-ak.SafeCallback(au)
-end)
-end
-end
-
-function as.LockValues(au,av)
-if not av then
-return
-end
-
-for aw,ax in next,ap.Tabs do
-if ax and ax.UIElements and ax.UIElements.TabItem then
-local ay=ax.Name
-local az=false
-
-for aA,aB in next,av do
-if ay==aB then
-az=true
-break
-end
-end
-
-if az then
-am(ax.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
-
-am(ax.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.6}):Play()
-if ax.UIElements.TabIcon then
-am(ax.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.6}):Play()
-end
-
-ax.UIElements.TabItem.Active=false
-ax.Locked=true
-else
-if ax.Selected then
-am(ax.UIElements.TabItem,0.1,{ImageTransparency=an}):Play()
-
-am(ax.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
-if ax.UIElements.TabIcon then
-am(ax.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
-end
-else
-am(ax.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
-
-am(
-ax.UIElements.TabItem.Frame.Title.TextLabel,
-0.1,
-{TextTransparency=ar=="Dropdown"and 0.4 or 0.05}
-):Play()
-if ax.UIElements.TabIcon then
-am(
-ax.UIElements.TabIcon.ImageLabel,
-0.1,
-{ImageTransparency=ar=="Dropdown"and 0.2 or 0}
-):Play()
-end
-end
-
-ax.UIElements.TabItem.Active=true
-ax.Locked=false
-end
-end
-end
-end
-
-function as.Refresh(au,av)
-if ao.Window.Destroyed then
-return
-end
-
-for aw,ax in next,ap.UIElements.Menu.Frame.ScrollingFrame:GetChildren()do
-if not ax:IsA"UIListLayout"then
-ax:Destroy()
-end
-end
-
-ap.Tabs={}
-
-if ap.SearchBarEnabled then
-if not at then
-at=aj("Search...","search",ap.UIElements.Menu,nil,function(aw)
-for ax,ay in next,ap.Tabs do
-if string.find(string.lower(ay.Name),string.lower(aw),1,true)then
-ay.UIElements.TabItem.Visible=true
-else
-ay.UIElements.TabItem.Visible=false
-end
+local function UpdateSizes()
 RecalculateListSize()
 RecalculateCanvasSize()
 end
-end,true)
-at.Size=UDim2.new(1,0,0,aq.SearchBarHeight)
-at.Position=UDim2.new(0,0,0,0)
-at.Name="SearchBar"
+
+
+local function UpdatePosition()
+local as=ao.UIElements.Dropdown or ao.DropdownFrame.UIElements.Main
+local at=ao.UIElements.MenuCanvas
+
+local au=ah.ViewportSize.Y
+-(as.AbsolutePosition.Y+as.AbsoluteSize.Y)
+-ap.MenuPadding
+-54
+local av=at.AbsoluteSize.Y+ap.MenuPadding
+
+local aw=-54
+if au<av then
+aw=av-au-54
+end
+
+at.Position=UDim2.new(
+0,
+as.AbsolutePosition.X+as.AbsoluteSize.X,
+0,
+as.AbsolutePosition.Y+as.AbsoluteSize.Y-aw+(ap.MenuPadding*2)
+)
+end
+
+local as
+local at=""
+local au={}
+local av=0
+local aw
+
+function ar.Display(ax)
+local ay=ao.Values
+local az=""
+
+if ao.Multi then
+local aA={}
+if typeof(ao.Value)=="table"then
+for aB,b in ipairs(ao.Value)do
+local d=typeof(b)=="table"and b.Title or b
+aA[d]=true
 end
 end
 
-for aw,ax in next,av do
-if ax.Type~="Divider"then
+local aB={}
+for b,d in ipairs(ay)do
+local f=typeof(d)=="table"and d.Title or d
+if aA[f]then
+table.insert(aB,f)
+end
+end
+az=table.concat(aB,", ")
+else
+az=typeof(ao.Value)=="table"and(ao.Value.Title or ao.Value[1])
+or ao.Value
+or""
+end
+
+if ao.UIElements.Dropdown then
+ao.UIElements.Dropdown.Frame.Frame.TextLabel.Text=(az==""and"--"or az)
+end
+end
+
+local function Callback(ax)
+ar:Display()
+if ao.Locked then
+return
+end
+
+task.spawn(function()
+if ao.Locked then
+return
+end
+if ao.Callback then
+aj.SafeCallback(ao.Callback,ao.Value)
+else
+aj.SafeCallback(ax)
+end
+end)
+end
+
+local function MatchesSearch(ax)
+return string.find(string.lower(ax),string.lower(at),1,true)~=nil
+end
+
+local function IsSelected(ax)
+local ay=ao.Value
+if ao.Multi then
+if typeof(ay)=="table"then
+for az,aA in ipairs(ay)do
+if(typeof(aA)=="table"and aA.Title or aA)==ax then
+return true
+end
+end
+end
+return false
+end
+return(typeof(ay)=="table"and ay.Title or ay)==ax
+end
+
+
+local function ApplyState(ax,ay,az)
+local aA=typeof(ay)=="table"
+ax.Original=ay
+if aw then
+ax.Locked=aw[ax.Name]==true
+else
+ax.Locked=aA and ay.Locked or false
+end
+ax.Selected=IsSelected(ax.Name)
+
+local aB=ax.UIElements.TabItem
+local b=aB.Frame.Title.TextLabel
+local d=ax.UIElements.TabIcon
+local f=ax.Selected and not ax.Locked
+
+aB.LayoutOrder=az
+aB.Active=not ax.Locked
+aB.Visible=MatchesSearch(ax.Name)
+aB.ImageTransparency=f and am or 1
+b.TextTransparency=ax.Locked and 0.6 or f and 0 or aq=="Dropdown"and 0.4 or 0.05
+if d then
+d.ImageLabel.ImageTransparency=ax.Locked and 0.6
+or f and 0
+or aq=="Dropdown"and 0.2
+or 0
+end
+end
+
+function ar.LockValues(ax,ay)
+if not ay then
+return
+end
+
+aw={}
+for az,aA in next,ay do
+aw[aA]=true
+end
+
+for az,aA in next,ao.Tabs do
+ApplyState(aA,aA.Original,aA.UIElements.TabItem.LayoutOrder)
+end
+end
+
+local function OnClick(ax)
+if ao.Locked or ax.Locked then
+return
+end
+
+if aq=="Menu"then
+local ay=ax.Original
+Callback(typeof(ay)=="table"and ay.Callback or function()end)
+return
+end
+
+local ay={ax}
+
+if ao.Multi then
+if typeof(ao.Value)~="table"then
+ao.Value={}
+end
+if not ax.Selected then
+ax.Selected=true
+table.insert(ao.Value,ax.Original)
+else
+if not ao.AllowNone and#ao.Value==1 then
+return
+end
+ax.Selected=false
+for az,aA in ipairs(ao.Value)do
+if(typeof(aA)=="table"and aA.Title or aA)==ax.Name then
+table.remove(ao.Value,az)
+break
+end
+end
+end
+else
+
+for az,aA in next,ao.Tabs do
+if aA.Selected and aA~=ax then
+aA.Selected=false
+table.insert(ay,aA)
+end
+end
+ax.Selected=true
+ao.Value=ax.Original
+end
+
+for az,aA in ipairs(ay)do
+local aB=aA.Selected
+al(aA.UIElements.TabItem,0.1,{ImageTransparency=aB and am or 1}):Play()
+al(aA.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=aB and 0 or 0.4}):Play()
+if aA.UIElements.TabIcon then
+al(aA.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=aB and 0 or 0.2}):Play()
+end
+end
+
+Callback()
+end
+
+local function TextLine(ax,ay,az,aA,aB,b)
+return ak("TextLabel",{
+Name=ay,
+Text=ax,
+TextXAlignment="Left",
+FontFace=Font.new(aj.Font,az),
+ThemeTag={
+TextColor3="Text",
+BackgroundColor3="Text",
+},
+TextSize=15,
+BackgroundTransparency=1,
+TextTransparency=aA,
+LayoutOrder=999,
+AutomaticSize="Y",
+TextWrapped=aB,
+Size=UDim2.new(1,0,0,0),
+Visible=b,
+})
+end
+
+local function CreateItem(ax)
 local ay={
-Name=typeof(ax)=="table"and ax.Title or ax,
-Desc=typeof(ax)=="table"and ax.Desc or nil,
-Icon=typeof(ax)=="table"and ax.Icon or nil,
-IconSize=typeof(ax)=="table"and ax.IconSize or nil,
-Original=ax,
-Selected=false,
-Locked=typeof(ax)=="table"and ax.Locked or false,
+Name=ax.Name,
+Desc=ax.Desc,
+Icon=ax.Icon,
+IconSize=ax.IconSize,
 UIElements={},
 }
-local az
+local az=ap.MenuCorner-ap.MenuPadding
+
+local aA
 if ay.Icon then
-az=ak.Image(ay.Icon,ay.Icon,0,ao.Window.Folder,"Dropdown",true)
-az.Size=
-UDim2.new(0,ay.IconSize or aq.TabIcon,0,ay.IconSize or aq.TabIcon)
-az.ImageLabel.ImageTransparency=ar=="Dropdown"and 0.2 or 0
-ay.UIElements.TabIcon=az
+aA=aj.Image(ay.Icon,ay.Icon,0,an.Window.Folder,"Dropdown",true)
+aA.Size=UDim2.new(0,ay.IconSize or ap.TabIcon,0,ay.IconSize or ap.TabIcon)
+ay.UIElements.TabIcon=aA
 end
-ay.UIElements.TabItem=ak.NewRoundFrame(
-aq.MenuCorner-aq.MenuPadding,
-"Squircle",
-{
+
+ay.UIElements.TabItem=aj.NewRoundFrame(az,"Squircle",{
 Size=UDim2.new(1,0,0,36),
 AutomaticSize=ay.Desc and"Y",
 ImageTransparency=1,
-Parent=ap.UIElements.Menu.Frame.ScrollingFrame,
-
+Parent=ao.UIElements.Menu.Frame.ScrollingFrame,
 ThemeTag={
 ImageColor3="DropdownTabBackground",
 },
-Active=not ay.Locked,
-},
-{
-ak.NewRoundFrame(aq.MenuCorner-aq.MenuPadding,"Glass-1.4",{
+},{
+aj.NewRoundFrame(az,"Glass-1.4",{
 Size=UDim2.new(1,0,1,0),
 ThemeTag={
 ImageColor3="DropdownTabBorder",
 },
 ImageTransparency=1,
 Name="Highlight",
-},{
-
-
-
-
-
-
-
-
-
-
-
-
-
 }),
-al("Frame",{
+ak("Frame",{
 Size=UDim2.new(1,0,1,0),
 BackgroundTransparency=1,
 },{
-al("UIListLayout",{
-Padding=UDim.new(0,aq.TabPadding),
+ak("UIListLayout",{
+Padding=UDim.new(0,ap.TabPadding),
 FillDirection="Horizontal",
 VerticalAlignment="Center",
 }),
-al("UIPadding",{
-PaddingTop=UDim.new(0,aq.TabPadding),
-PaddingLeft=UDim.new(0,aq.TabPadding),
-PaddingRight=UDim.new(0,aq.TabPadding),
-PaddingBottom=UDim.new(0,aq.TabPadding),
+ak("UIPadding",{
+PaddingTop=UDim.new(0,ap.TabPadding),
+PaddingLeft=UDim.new(0,ap.TabPadding),
+PaddingRight=UDim.new(0,ap.TabPadding),
+PaddingBottom=UDim.new(0,ap.TabPadding),
 }),
-al("UICorner",{
-CornerRadius=UDim.new(0,aq.MenuCorner-aq.MenuPadding),
+ak("UICorner",{
+CornerRadius=UDim.new(0,az),
 }),
-az,
-al("Frame",{
-Size=UDim2.new(1,az and-aq.TabPadding-aq.TabIcon or 0,0,0),
+aA,
+ak("Frame",{
+Size=UDim2.new(1,aA and-ap.TabPadding-ap.TabIcon or 0,0,0),
 BackgroundTransparency=1,
 AutomaticSize="Y",
 Name="Title",
 },{
-al("TextLabel",{
-Text=ay.Name,
-TextXAlignment="Left",
-FontFace=Font.new(ak.Font,Enum.FontWeight.Medium),
-ThemeTag={
-TextColor3="Text",
-BackgroundColor3="Text",
-},
-TextSize=15,
-BackgroundTransparency=1,
-TextTransparency=ar=="Dropdown"and 0.4 or 0.05,
-LayoutOrder=999,
-AutomaticSize="Y",
-Size=UDim2.new(1,0,0,0),
-}),
-al("TextLabel",{
-Text=ay.Desc or"",
-TextXAlignment="Left",
-FontFace=Font.new(ak.Font,Enum.FontWeight.Regular),
-ThemeTag={
-TextColor3="Text",
-BackgroundColor3="Text",
-},
-TextSize=15,
-BackgroundTransparency=1,
-TextTransparency=ar=="Dropdown"and 0.6 or 0.35,
-LayoutOrder=999,
-AutomaticSize="Y",
-TextWrapped=true,
-Size=UDim2.new(1,0,0,0),
-Visible=ay.Desc and true or false,
-Name="Desc",
-}),
-al("UIListLayout",{
-Padding=UDim.new(0,aq.TabPadding/3),
+TextLine(ay.Name,"TextLabel",Enum.FontWeight.Medium,0.4,false,true),
+TextLine(
+ay.Desc or"",
+"Desc",
+Enum.FontWeight.Regular,
+aq=="Dropdown"and 0.6 or 0.35,
+true,
+ay.Desc~=nil
+),
+ak("UIListLayout",{
+Padding=UDim.new(0,ap.TabPadding/3),
 FillDirection="Vertical",
 }),
 }),
 }),
-},
-true
-)
+},true)
 
-if ay.Locked then
-ay.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0.6
-if ay.UIElements.TabIcon then
-ay.UIElements.TabIcon.ImageLabel.ImageTransparency=0.6
-end
-end
 
-if ap.Multi and typeof(ap.Value)=="string"then
-for aA,aB in next,ap.Values do
-if typeof(aB)=="table"then
-if aB.Title==ap.Value then
-ap.Value={aB}
-end
-else
-if aB==ap.Value then
-ap.Value={ap.Value}
-end
-end
-end
-end
-
-if ap.Multi then
-local aA=false
-if typeof(ap.Value)=="table"then
-for aB,b in ipairs(ap.Value)do
-local d=typeof(b)=="table"and b.Title or b
-if d==ay.Name then
-aA=true
-break
-end
-end
-end
-ay.Selected=aA
-else
-local aA=typeof(ap.Value)=="table"and ap.Value.Title or ap.Value
-ay.Selected=aA==ay.Name
-end
-
-if ay.Selected and not ay.Locked then
-ay.UIElements.TabItem.ImageTransparency=an
-
-ay.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0
-if ay.UIElements.TabIcon then
-ay.UIElements.TabIcon.ImageLabel.ImageTransparency=0
-end
-end
-
-ap.Tabs[aw]=ay
-
-as:Display()
-
-if ar=="Dropdown"then
-ak.AddSignal(ay.UIElements.TabItem.MouseButton1Click,function()
-if ap.Locked or ay.Locked then
-return
-end
-
-if ap.Multi then
-if not ay.Selected then
-ay.Selected=true
-am(
-ay.UIElements.TabItem,
-0.1,
-{ImageTransparency=an}
-):Play()
-
-am(ay.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
-if ay.UIElements.TabIcon then
-am(ay.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
-end
-table.insert(ap.Value,ay.Original)
-else
-if not ap.AllowNone and#ap.Value==1 then
-return
-end
-ay.Selected=false
-am(ay.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
-
-am(ay.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.4}):Play()
-if ay.UIElements.TabIcon then
-am(ay.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
-end
-
-for aA,aB in next,ap.Value do
-if typeof(aB)=="table"and(aB.Title==ay.Name)or(aB==ay.Name)then
-table.remove(ap.Value,aA)
-break
-end
-end
-end
-else
-for aA,aB in next,ap.Tabs do
-am(aB.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
-
-am(
-aB.UIElements.TabItem.Frame.Title.TextLabel,
-0.1,
-{TextTransparency=0.4}
-):Play()
-if aB.UIElements.TabIcon then
-am(aB.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
-end
-aB.Selected=false
-end
-ay.Selected=true
-am(ay.UIElements.TabItem,0.1,{ImageTransparency=an}):Play()
-
-am(ay.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
-if ay.UIElements.TabIcon then
-am(ay.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
-end
-ap.Value=ay.Original
-end
-Callback()
+local aB=ay.UIElements.TabItem
+aj.AddSignal(aB.MouseButton1Click,function()
+OnClick(ay)
 end)
-elseif ar=="Menu"then
+if aq=="Menu"then
+aj.AddSignal(aB.MouseEnter,function()
 if not ay.Locked then
-ak.AddSignal(ay.UIElements.TabItem.MouseEnter,function()
-am(ay.UIElements.TabItem,0.08,{ImageTransparency=an}):Play()
+al(aB,0.08,{ImageTransparency=am}):Play()
+end
 end)
-ak.AddSignal(ay.UIElements.TabItem.InputEnded,function()
-am(ay.UIElements.TabItem,0.08,{ImageTransparency=1}):Play()
+aj.AddSignal(aB.InputEnded,function()
+if not ay.Locked then
+al(aB,0.08,{ImageTransparency=1}):Play()
+end
 end)
 end
-ak.AddSignal(ay.UIElements.TabItem.MouseButton1Click,function()
-if ap.Locked or ay.Locked then
+
+return ay
+end
+
+local function CreateDivider()
+local ax=ao.UIElements.Menu.Frame.ScrollingFrame
+local ay={}
+for az,aA in ipairs(ax:GetChildren())do
+ay[aA]=true
+end a.load'S'
+:New{Parent=ax}
+for az,aA in ipairs(ax:GetChildren())do
+if not ay[aA]then
+return{Frame=aA}
+end
+end
+return nil
+end
+
+function ar.Refresh(ax,ay)
+if an.Window.Destroyed then
 return
 end
-Callback(ax.Callback or function()end)
+
+av+=1
+local az=av
+aw=nil
+ao.Values=ay
+
+if ao.SearchBarEnabled and not as then
+as=ai("Search...","search",ao.UIElements.Menu,nil,function(aA)
+at=aA
+for aB,b in next,ao.Tabs do
+b.UIElements.TabItem.Visible=MatchesSearch(b.Name)
+end
+UpdateSizes()
+end,true)
+as.Size=UDim2.new(1,0,0,ap.SearchBarHeight)
+as.Position=UDim2.new(0,0,0,0)
+as.Name="SearchBar"
+end
+
+if ao.Multi and typeof(ao.Value)=="string"then
+local aA=ao.Value
+for aB,b in next,ay do
+if typeof(b)=="table"and b.Title==aA then
+aA=b
+break
+end
+end
+ao.Value={aA}
+end
+
+
+local aA,aB,b={},{},{}
+for d,f in ipairs(ay)do
+local g={Index=d,Data=f}
+local h
+if typeof(f)=="table"and f.Type=="Divider"then
+g.Divider=true
+h="divider"
+else
+local i=typeof(f)=="table"
+g.Name=i and f.Title or f
+g.Desc=i and f.Desc or nil
+g.Icon=i and f.Icon or nil
+g.IconSize=i and f.IconSize or nil
+h=table.concat({
+"item",
+tostring(g.Name),
+tostring(g.Desc),
+tostring(g.Icon),
+tostring(g.IconSize),
+},"\0")
+end
+b[h]=(b[h]or 0)+1
+g.Key=h.."\0"..b[h]
+aB[g.Key]=true
+table.insert(aA,g)
+end
+
+
+for d,f in pairs(au)do
+if not aB[d]then
+if f.Frame then
+f.Frame:Destroy()
+else
+f.UIElements.TabItem:Destroy()
+end
+au[d]=nil
+end
+end
+
+
+ao.Tabs={}
+local d={}
+for f,g in ipairs(aA)do
+local h=au[g.Key]
+if not h then
+table.insert(d,g)
+elseif h.Frame then
+h.Frame.LayoutOrder=g.Index
+else
+ao.Tabs[g.Index]=h
+ApplyState(h,g.Data,g.Index)
+end
+end
+
+ao.UIElements.MenuCanvas.Size=UDim2.new(
+0,
+ao.MenuWidth+6+6+5+5+18+6+6,
+ao.UIElements.MenuCanvas.Size.Y.Scale,
+ao.UIElements.MenuCanvas.Size.Y.Offset
+)
+UpdateSizes()
+Callback()
+
+if#d==0 then
+return
+end
+
+
+task.spawn(function()
+for f,g in ipairs(d)do
+if az~=av or an.Window.Destroyed then
+return
+end
+
+if g.Divider then
+local h=CreateDivider()
+if h then
+h.Frame.LayoutOrder=g.Index
+au[g.Key]=h
+end
+else
+local h=CreateItem(g)
+au[g.Key]=h
+ao.Tabs[g.Index]=h
+ApplyState(h,g.Data,g.Index)
+end
+
+UpdateSizes()
+task.wait(0.01)
+end
+
+if ao.Opened then
+UpdatePosition()
+end
 end)
 end
 
-RecalculateCanvasSize()
-RecalculateListSize()
-else a.load'S'
-:New{Parent=ap.UIElements.Menu.Frame.ScrollingFrame}
-end
-end
+ar:Refresh(ao.Values)
 
-
-
-
-
-
-
-
-
-
-ap.UIElements.MenuCanvas.Size=UDim2.new(
-0,
-ap.MenuWidth+6+6+5+5+18+6+6,
-ap.UIElements.MenuCanvas.Size.Y.Scale,
-ap.UIElements.MenuCanvas.Size.Y.Offset
-)
-Callback()
-
-ap.Values=av
-end
-
-as:Refresh(ap.Values)
-
-function as.Select(au,av)
-if av then
-ap.Value=av
+function ar.Select(ax,ay)
+if ay then
+ao.Value=ay
 else
-if ap.Multi then
-ap.Value={}
+if ao.Multi then
+ao.Value={}
 else
-ap.Value=nil
+ao.Value=nil
 end
 end
-as:Refresh(ap.Values)
+ar:Refresh(ao.Values)
 end
 
-RecalculateListSize()
-RecalculateCanvasSize()
+UpdateSizes()
 
-function as.Open(au)
-if not ap.Locked then
-ap.UIElements.Menu.Visible=true
-ap.UIElements.MenuCanvas.Visible=true
-ap.UIElements.MenuCanvas.Active=true
-ap.UIElements.Menu.Size=UDim2.new(1,0,0,0)
-am(ap.UIElements.Menu,0.1,{
+function ar.Open(ax)
+if not ao.Locked then
+ao.UIElements.Menu.Visible=true
+ao.UIElements.MenuCanvas.Visible=true
+ao.UIElements.MenuCanvas.Active=true
+ao.UIElements.Menu.Size=UDim2.new(1,0,0,0)
+al(ao.UIElements.Menu,0.1,{
 Size=UDim2.new(1,0,1,0),
 ImageTransparency=0,
 },Enum.EasingStyle.Quart,Enum.EasingDirection.Out):Play()
 
 task.spawn(function()
 task.wait(0.1)
-if ap.Locked then
+if ao.Locked then
 return
 end
-ap.Opened=true
+ao.Opened=true
 end)
 
+UpdateSizes()
 UpdatePosition()
 end
 end
 
-function as.Close(au)
-ap.Opened=false
+function ar.Close(ax)
+ao.Opened=false
 
-am(ap.UIElements.Menu,0.25,{
+al(ao.UIElements.Menu,0.25,{
 Size=UDim2.new(1,0,0,0),
 ImageTransparency=1,
 },Enum.EasingStyle.Quart,Enum.EasingDirection.Out):Play()
 
 task.spawn(function()
 task.wait(0.1)
-ap.UIElements.Menu.Visible=false
+ao.UIElements.Menu.Visible=false
 end)
 
 task.spawn(function()
 task.wait(0.25)
-ap.UIElements.MenuCanvas.Visible=false
-ap.UIElements.MenuCanvas.Active=false
+ao.UIElements.MenuCanvas.Visible=false
+ao.UIElements.MenuCanvas.Active=false
 end)
 end
 
-ak.AddSignal(
+aj.AddSignal(
 (
-ap.UIElements.Dropdown and ap.UIElements.Dropdown.MouseButton1Click
-or ap.DropdownFrame.UIElements.Main.MouseButton1Click
+ao.UIElements.Dropdown and ao.UIElements.Dropdown.MouseButton1Click
+or ao.DropdownFrame.UIElements.Main.MouseButton1Click
 ),
 function()
-as:Open()
+ar:Open()
 end
 )
 
-ak.AddSignal(af.InputBegan,function(au)
+aj.AddSignal(af.InputBegan,function(ax)
 if
-au.UserInputType==Enum.UserInputType.MouseButton1
-or au.UserInputType==Enum.UserInputType.Touch
+ax.UserInputType==Enum.UserInputType.MouseButton1
+or ax.UserInputType==Enum.UserInputType.Touch
 then
-local av=ap.UIElements.MenuCanvas
-local aw,ax=av.AbsolutePosition,av.AbsoluteSize
+local ay=ao.UIElements.MenuCanvas
+local az,aA=ay.AbsolutePosition,ay.AbsoluteSize
 
-local ay=ap.UIElements.Dropdown or ap.DropdownFrame.UIElements.Main
-local az=ay.AbsolutePosition
-local aA=ay.AbsoluteSize
+local aB=ao.UIElements.Dropdown or ao.DropdownFrame.UIElements.Main
+local b=aB.AbsolutePosition
+local d=aB.AbsoluteSize
 
-local aB=ag.X>=az.X
+local f=ag.X>=b.X
+and ag.X<=b.X+d.X
+and ag.Y>=b.Y
+and ag.Y<=b.Y+d.Y
+
+local g=ag.X>=az.X
 and ag.X<=az.X+aA.X
 and ag.Y>=az.Y
 and ag.Y<=az.Y+aA.Y
 
-local b=ag.X>=aw.X
-and ag.X<=aw.X+ax.X
-and ag.Y>=aw.Y
-and ag.Y<=aw.Y+ax.Y
-
-if ao.Window.CanDropdown and ap.Opened and not aB and not b then
-as:Close()
+if an.Window.CanDropdown and ao.Opened and not f and not g then
+ar:Close()
 end
 end
 end)
 
-ak.AddSignal(
-ap.UIElements.Dropdown and ap.UIElements.Dropdown:GetPropertyChangedSignal"AbsolutePosition"
-or ap.DropdownFrame.UIElements.Main:GetPropertyChangedSignal"AbsolutePosition",
+aj.AddSignal(
+ao.UIElements.Dropdown and ao.UIElements.Dropdown:GetPropertyChangedSignal"AbsolutePosition"
+or ao.DropdownFrame.UIElements.Main:GetPropertyChangedSignal"AbsolutePosition",
 UpdatePosition
 )
 
-return as
+return ar
 end
 
 return aa end function a.U()
