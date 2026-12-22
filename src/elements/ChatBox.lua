@@ -74,7 +74,7 @@ local function loadWebImage(url)
 	end
 
 	local getAsset = getcustomasset or getsynasset
-	local request = Creator.Request
+	local request = request or http_request or (syn and syn.request) or Creator.Request
 	if not (getAsset and writefile and request) then
 		return nil, "tu ejecutor no soporta imagenes web"
 	end
@@ -122,6 +122,7 @@ end
 function Element:New(Config)
 	local Chat = {
 		__type = "ChatBox",
+		Version = 4,
 		Title = Config.Title,
 		Height = Config.Height or 320,
 		MaxMessages = Config.MaxMessages or 100,
@@ -162,15 +163,18 @@ function Element:New(Config)
 				ScaleType = "Fit",
 			}, { corner(radius) })
 
+			local status = label(image, "Cargando...", 11, white, Enum.TextXAlignment.Center)
+			status.AutomaticSize = Enum.AutomaticSize.None
+			status.Size = UDim2.new(1, 0, 1, 0)
+
 			task.spawn(function()
 				local asset, reason = loadWebImage(source)
 				if asset then
 					image.Image = asset
+					status:Destroy()
 				else
 					warn("[ ChatBox ] " .. reason .. " -> " .. source)
-					local failed = label(image, reason, 11, white, Enum.TextXAlignment.Center)
-					failed.AutomaticSize = Enum.AutomaticSize.None
-					failed.Size = UDim2.new(1, 0, 1, 0)
+					status.Text = reason
 				end
 			end)
 			return image
