@@ -326,9 +326,9 @@ function Element:New(Config)
 
 		local Card = New("Frame", {
 			Parent = Menu,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, 0, 0.5, 0),
-			Size = UDim2.new(0.8, 0, 0.85, 0),
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(0.5, 0, 1, -6),
+			Size = UDim2.new(1, -12, 0.82, 0),
 			BackgroundColor3 = Chat.OtherColor,
 			Active = true,
 		}, { corner(12) })
@@ -387,7 +387,7 @@ function Element:New(Config)
 			end
 		end
 
-		local Close = option("Cerrar", Color3.fromRGB(120, 35, 35), Card, closeMenu)
+		local Close = option("Cancel", Color3.fromRGB(120, 35, 35), Card, closeMenu)
 		Close.AnchorPoint = Vector2.new(0.5, 1)
 		Close.Position = UDim2.new(0.5, 0, 1, -6)
 		Close.Size = UDim2.new(1, -12, 0, 34)
@@ -598,6 +598,8 @@ function Element:New(Config)
 
 		if follow then
 			Chat:ScrollToBottom()
+		elseif Chat.CountUnread and not msg.IsSystem then
+			Chat:CountUnread()
 		end
 
 		return msg
@@ -696,6 +698,49 @@ function Element:New(Config)
 		Main:Destroy()
 	end
 
+	local unread = 0
+	local Down = button({
+		Parent = Main,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -10, 1, -(bottom + 48)),
+		Size = UDim2.new(0, 38, 0, 38),
+		BackgroundColor3 = Chat.OtherColor,
+		Text = "↓",
+		TextSize = 18,
+		TextColor3 = white,
+		Visible = false,
+		ZIndex = 3,
+	}, { corner(19) })
+
+	local Empty = label(Main, "No messages yet 👋\nWrite below, or tap 😊 to send a sticker.\nTap any message to reply or copy.", 13, gray, Enum.TextXAlignment.Center)
+	Empty.AnchorPoint = Vector2.new(0.5, 0.5)
+	Empty.Position = UDim2.new(0.5, 0, 0.45, 0)
+	Empty.Size = UDim2.new(1, -40, 0, 0)
+
+	local function updateDown()
+		local away = #Chat.Messages > 0 and not atBottom()
+		if not away then
+			unread = 0
+		end
+		Down.Visible = away
+		Down.Text = unread > 0 and ("↓ " .. math.min(unread, 99)) or "↓"
+		Empty.Visible = #Chat.Messages == 0
+	end
+
+	Creator.AddSignal(Scroll:GetPropertyChangedSignal("CanvasPosition"), updateDown)
+	Creator.AddSignal(Scroll:GetPropertyChangedSignal("AbsoluteCanvasSize"), updateDown)
+
+	Creator.AddSignal(Down.MouseButton1Click, function()
+		Chat:ScrollToBottom()
+	end)
+
+	function Chat:CountUnread()
+		if Down.Visible then
+			unread = unread + 1
+			updateDown()
+		end
+	end
+
 	Creator.AddSignal(Scroll:GetPropertyChangedSignal("AbsoluteSize"), function()
 		for _, msg in next, Chat.Messages do
 			resize(msg)
@@ -759,29 +804,175 @@ function Element:New(Config)
 	end)
 
 	-- Panel de stickers
-	local StickerPanel = New("ScrollingFrame", {
+	local StickerPanel = New("Frame", {
 		Parent = Main,
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 8, 1, -bottom),
-		Size = UDim2.new(1, -16, 0, 150),
+		Position = UDim2.new(0, 6, 1, -bottom),
+		Size = UDim2.new(1, -12, 0, 178),
 		BackgroundColor3 = Chat.OtherColor,
+		Active = true,
+		Visible = false,
+		ZIndex = 5,
+	}, { corner(14) })
+
+	local StickerTitle = label(StickerPanel, "Stickers", 14, white)
+	StickerTitle.AutomaticSize = Enum.AutomaticSize.None
+	StickerTitle.Size = UDim2.new(1, -90, 0, 30)
+	StickerTitle.Position = UDim2.new(0, 12, 0, 2)
+
+	local EditButton = button({
+		Parent = StickerPanel,
+		Position = UDim2.new(1, -74, 0, 5),
+		Size = UDim2.new(0, 66, 0, 24),
+		BackgroundColor3 = Chat.Background,
+		Text = "Edit",
+		TextSize = 13,
+		TextColor3 = white,
+		Visible = Config.OnRemoveSticker ~= nil,
+	}, { corner(12) })
+
+	local Grid = New("ScrollingFrame", {
+		Parent = StickerPanel,
+		Position = UDim2.new(0, 0, 0, 34),
+		Size = UDim2.new(1, 0, 1, -34),
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 3,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = "Y",
 		ScrollingDirection = "Y",
-		Active = true,
-		Visible = false,
-		ZIndex = 5,
 	}, {
-		corner(10),
 		padding(8),
 		New("UIGridLayout", {
-			CellSize = UDim2.new(0, 64, 0, 64),
+			CellSize = UDim2.new(0, 62, 0, 62),
 			CellPadding = UDim2.new(0, 6, 0, 6),
 			SortOrder = Enum.SortOrder.LayoutOrder,
 		}),
 	})
+
+	local editing = false
+	local badges = {}
+
+	local function setEditing(state)
+		editing = state
+		EditButton.Text = state and "Done" or "Edit"
+		StickerTitle.Text = state and "Tap a sticker to delete it" or "Stickers"
+		for _, badge in next, badges do
+			badge.Visible = state
+		end
+	end
+
+	Creator.AddSignal(EditButton.MouseButton1Click, function()
+		setEditing(not editing)
+	end)
+
+	-- Ventana para pegar el enlace de un sticker nuevo
+	local AddDialog
+
+	local function closeAddDialog()
+		if AddDialog then
+			AddDialog:Destroy()
+			AddDialog = nil
+		end
+	end
+
+	local function openAddDialog()
+		closeAddDialog()
+		Chat:ToggleStickers(false)
+
+		AddDialog = button({
+			Parent = Main,
+			Size = UDim2.new(1, 0, 1, 0),
+			BackgroundColor3 = Color3.new(0, 0, 0),
+			BackgroundTransparency = 0.4,
+			ZIndex = 25,
+		})
+
+		local Card = New("Frame", {
+			Parent = AddDialog,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			Size = UDim2.new(0.9, 0, 0, 236),
+			BackgroundColor3 = Chat.OtherColor,
+			Active = true,
+		}, { corner(14) })
+
+		local function line(content, size, color, y, height)
+			local item = label(Card, content, size, color)
+			item.AutomaticSize = Enum.AutomaticSize.None
+			item.Size = UDim2.new(1, -24, 0, height)
+			item.Position = UDim2.new(0, 12, 0, y)
+			return item
+		end
+
+		line("New sticker", 16, white, 8, 22)
+		line("1. Open a picture (Pinterest, Imgur...)\n2. Hold it and copy the image address\n3. Paste it below", 12, gray, 34, 58)
+
+		local Link = New("TextBox", {
+			Parent = Card,
+			Position = UDim2.new(0, 12, 0, 98),
+			Size = UDim2.new(1, -24, 0, 36),
+			BackgroundColor3 = Chat.Background,
+			TextColor3 = white,
+			PlaceholderColor3 = gray,
+			PlaceholderText = "Paste the link here",
+			Text = "",
+			TextSize = 13,
+			ClearTextOnFocus = false,
+			ClipsDescendants = true,
+			FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
+		}, { corner(10), padding(8) })
+
+		local status = line("PNG or JPG only", 12, gray, 138, 30)
+
+		local function action(content, color, x, onClick)
+			local item = button({
+				Parent = Card,
+				Position = UDim2.new(x, x == 0 and 12 or 4, 1, -46),
+				Size = UDim2.new(0.5, -16, 0, 34),
+				BackgroundColor3 = color,
+				Text = content,
+				TextSize = 14,
+				TextColor3 = white,
+			}, { corner(17) })
+			Creator.AddSignal(item.MouseButton1Click, onClick)
+		end
+
+		local adding = false
+		action("Cancel", Chat.Background, 0, closeAddDialog)
+		action("Add", Color3.fromRGB(0, 168, 132), 0.5, function()
+			if adding then
+				return
+			end
+			adding = true
+			status.Text = "Adding..."
+			local dialog = AddDialog
+			local ok, added, message = pcall(Config.OnAddSticker, (string.gsub(Link.Text, "%s", "")))
+			adding = false
+			if AddDialog ~= dialog then
+				return
+			end
+			if ok and added then
+				closeAddDialog()
+				Chat:ToggleStickers(true)
+			else
+				status.Text = ok and tostring(message or "Could not add it") or "Could not add it"
+				status.TextColor3 = Color3.fromRGB(255, 130, 130)
+			end
+		end)
+	end
+
+	if Config.OnAddSticker then
+		local Plus = button({
+			Parent = Grid,
+			BackgroundColor3 = Chat.Background,
+			LayoutOrder = 0,
+			Text = "+\nAdd",
+			TextSize = 18,
+			TextColor3 = white,
+		}, { corner(10) })
+		Creator.AddSignal(Plus.MouseButton1Click, openAddDialog)
+	end
 
 	local stickerButtons = {}
 	local InputBox
@@ -791,6 +982,9 @@ function Element:New(Config)
 			state = not StickerPanel.Visible
 		end
 		StickerPanel.Visible = state
+		if not state then
+			setEditing(false)
+		end
 	end
 
 	function Chat:SendSticker(source, data)
@@ -815,14 +1009,33 @@ function Element:New(Config)
 		table.insert(Chat.Stickers, source)
 
 		local cell = button({
-			Parent = StickerPanel,
+			Parent = Grid,
 			BackgroundColor3 = Chat.Background,
 			LayoutOrder = #Chat.Stickers,
 		}, { corner(8) })
 		picture(source, UDim2.new(1, 0, 1, 0), 8, cell)
 		stickerButtons[source] = cell
 
+		local badge = New("TextLabel", {
+			Parent = cell,
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, 0, 0, 0),
+			Size = UDim2.new(0, 20, 0, 20),
+			BackgroundColor3 = Color3.fromRGB(200, 50, 60),
+			Text = "X",
+			TextSize = 12,
+			TextColor3 = Color3.new(1, 1, 1),
+			Visible = editing,
+			ZIndex = 2,
+		}, { corner(10) })
+		badges[source] = badge
+
 		Creator.AddSignal(cell.MouseButton1Click, function()
+			if editing then
+				Chat:RemoveSticker(source)
+				Creator.SafeCallback(Config.OnRemoveSticker, source)
+				return
+			end
 			Chat:ToggleStickers(false)
 			-- Si hay texto escrito, se envía junto al sticker
 			local text = InputBox and InputBox.Text or ""
@@ -843,6 +1056,7 @@ function Element:New(Config)
 		if cell then
 			cell:Destroy()
 			stickerButtons[source] = nil
+			badges[source] = nil
 			table.remove(Chat.Stickers, table.find(Chat.Stickers, source))
 		end
 	end
@@ -853,46 +1067,58 @@ function Element:New(Config)
 	end
 
 	if Chat.ShowInput then
-		local Box = New("TextBox", {
+		local Pill = New("Frame", {
 			Parent = Main,
-			Position = UDim2.new(0, 8, 1, -44),
-			Size = UDim2.new(1, -104, 0, 36),
+			Position = UDim2.new(0, 6, 1, -45),
+			Size = UDim2.new(1, -58, 0, 40),
 			BackgroundColor3 = Chat.OtherColor,
+		}, { corner(20) })
+
+		local StickerButton = button({
+			Parent = Pill,
+			Position = UDim2.new(0, 4, 0, 4),
+			Size = UDim2.new(0, 32, 0, 32),
+			BackgroundTransparency = 1,
+			Text = "😊",
+			TextSize = 20,
+			TextColor3 = white,
+		})
+
+		local Box = New("TextBox", {
+			Parent = Pill,
+			Position = UDim2.new(0, 40, 0, 0),
+			Size = UDim2.new(1, -50, 1, 0),
+			BackgroundTransparency = 1,
 			TextColor3 = white,
 			PlaceholderColor3 = gray,
-			PlaceholderText = Config.Placeholder or "Escribe un mensaje",
+			PlaceholderText = Config.Placeholder or "Message",
 			Text = "",
 			TextSize = TEXT_SIZE,
 			TextXAlignment = "Left",
 			ClearTextOnFocus = false,
 			ClipsDescendants = true,
 			FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
-		}, { corner(18), padding(8) })
+		})
 
-		local SendButton = New("TextButton", {
+		local SendButton = button({
 			Parent = Main,
-			Position = UDim2.new(1, -44, 1, -44),
-			Size = UDim2.new(0, 36, 0, 36),
+			Position = UDim2.new(1, -46, 1, -45),
+			Size = UDim2.new(0, 40, 0, 40),
 			BackgroundColor3 = Color3.fromRGB(0, 168, 132),
-			Text = ">",
+			Text = "➤",
 			TextSize = 18,
 			TextColor3 = white,
-		}, { corner(18) })
+		}, { corner(20) })
 
 		InputBox = Box
 
-		local StickerButton = button({
-			Parent = Main,
-			Position = UDim2.new(1, -88, 1, -44),
-			Size = UDim2.new(0, 36, 0, 36),
-			BackgroundColor3 = Chat.OtherColor,
-			Text = "😊",
-			TextSize = 18,
-			TextColor3 = white,
-		}, { corner(18) })
-
 		Creator.AddSignal(StickerButton.MouseButton1Click, function()
 			Chat:ToggleStickers()
+		end)
+
+		-- Tocar la caja de texto cierra los stickers
+		Creator.AddSignal(Box.Focused, function()
+			Chat:ToggleStickers(false)
 		end)
 
 		local function send()
