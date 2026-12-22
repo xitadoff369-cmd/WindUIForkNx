@@ -4,7 +4,7 @@
     | |/ |/ / / _ \/ _  / /_/ // /  
     |__/|__/_/_//_/\_,_/\____/___/
     
-    v1.6.66  |  2026-12-20  |  Roblox UI Library for scripts
+    v1.6.66  |  2026-12-22  |  Roblox UI Library for scripts
     
     To view the source code, see the `src/` folder on the official GitHub repository.
     
@@ -35726,6 +35726,345 @@ end
 
 return al end function a.af()
 
+local aa=game:GetService"TextService"
+
+local af=a.load'j'
+local ai=af.New
+
+local ak={}
+
+local al=15
+local am=10
+
+local function corner(an)
+return ai("UICorner",{CornerRadius=UDim.new(0,an)})
+end
+
+local function padding(an)
+return ai("UIPadding",{
+PaddingTop=UDim.new(0,an),
+PaddingBottom=UDim.new(0,an),
+PaddingLeft=UDim.new(0,an),
+PaddingRight=UDim.new(0,an),
+})
+end
+
+local function list(an)
+return ai("UIListLayout",{
+Padding=UDim.new(0,an),
+SortOrder=Enum.SortOrder.LayoutOrder,
+})
+end
+
+local function label(an,ao,ap,aq,ar)
+return ai("TextLabel",{
+Parent=an,
+BackgroundTransparency=1,
+Size=UDim2.new(1,0,0,0),
+AutomaticSize="Y",
+TextWrapped=true,
+Text=ao,
+TextSize=ap,
+TextColor3=aq,
+TextXAlignment=ar or Enum.TextXAlignment.Left,
+FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
+})
+end
+
+local function textWidth(an,ao)
+return aa:GetTextSize(an,ao,Enum.Font.Gotham,Vector2.new(10000,10000)).X
+end
+
+function ak.New(an,ao)
+local ap={
+__type="ChatBox",
+Title=ao.Title,
+Height=ao.Height or 320,
+MaxMessages=ao.MaxMessages or 100,
+MyColor=ao.MyColor or Color3.fromRGB(0,92,75),
+OtherColor=ao.OtherColor or Color3.fromRGB(32,44,51),
+Background=ao.Background or Color3.fromRGB(11,20,26),
+ShowInput=ao.ShowInput~=false,
+AutoAdd=ao.AutoAdd~=false,
+Callback=ao.Callback or function()end,
+Elements={},
+Messages={},
+}
+
+local aq=Color3.fromRGB(233,237,239)
+local ar=Color3.fromRGB(150,165,172)
+
+local as=ai("Frame",{
+Parent=ao.Parent,
+Size=UDim2.new(1,0,0,ap.Height),
+BackgroundColor3=ap.Background,
+ClipsDescendants=true,
+},{corner(14)})
+
+local at=ap.Title and 34 or 0
+local au=ap.ShowInput and 50 or 0
+
+local av
+if ap.Title then
+av=label(as,ap.Title,16,aq)
+av.AutomaticSize=Enum.AutomaticSize.None
+av.Size=UDim2.new(1,-24,0,at)
+av.Position=UDim2.new(0,12,0,0)
+end
+
+local aw=ai("ScrollingFrame",{
+Parent=as,
+Position=UDim2.new(0,0,0,at),
+Size=UDim2.new(1,0,1,-(at+au)),
+BackgroundTransparency=1,
+BorderSizePixel=0,
+ScrollBarThickness=3,
+CanvasSize=UDim2.new(),
+AutomaticCanvasSize="Y",
+ScrollingDirection="Y",
+},{list(6),padding(8)})
+
+ap.ElementFrame=as
+
+local function atBottom()
+return aw.CanvasPosition.Y+aw.AbsoluteWindowSize.Y>=aw.AbsoluteCanvasSize.Y-30
+end
+
+function ap.ScrollToBottom(ax)
+task.defer(function()
+task.wait()
+if aw.Parent then
+aw.CanvasPosition=Vector2.new(0,aw.AbsoluteCanvasSize.Y)
+end
+end)
+end
+
+local function maxWidth()
+local ax=aw.AbsoluteSize.X/(ao.UIScale or 1)
+return ax>0 and math.floor(ax*0.85)or 300
+end
+
+local function resize(ax)
+local ay=maxWidth()
+if not ax.IsSystem and#ax.Elements==0 then
+local az=0
+for aA,aB in next,string.split(ax.Text,"\n")do
+az=math.max(az,textWidth(aB,al))
+end
+az=math.max(az,textWidth(ax.Sender or"",13),60)
+ay=math.min(ay,az+am*2+12)
+end
+ax.Bubble.Size=UDim2.new(0,ay,0,0)
+end
+
+local function remove(ax)
+local ay=table.find(ap.Messages,ax)
+if ay then
+table.remove(ap.Messages,ay)
+end
+ax.Row:Destroy()
+end
+
+
+function ap.AddMessage(ax,ay)
+if type(ay)=="string"then
+ay={Text=ay}
+end
+ay=ay or{}
+
+local az=ay.Side or"Left"
+local aA=az=="Right"or atBottom()
+
+local aB={
+__type="ChatMessage",
+Elements={},
+Text=tostring(ay.Text or""),
+Sender=ay.Sender,
+IsSystem=az=="System",
+}
+
+aB.Row=ai("Frame",{
+Parent=aw,
+Size=UDim2.new(1,0,0,0),
+AutomaticSize="Y",
+BackgroundTransparency=1,
+})
+
+local b=az=="Right"and 1 or(az=="System"and 0.5 or 0)
+
+aB.Bubble=ai("Frame",{
+Parent=aB.Row,
+AnchorPoint=Vector2.new(b,0),
+Position=UDim2.new(b,0,0,0),
+AutomaticSize="Y",
+BackgroundColor3=ay.Color
+or(az=="Right"and ap.MyColor or ap.OtherColor),
+},{corner(10),padding(am),list(4)})
+
+if ay.Sender then
+label(aB.Bubble,ay.Sender,13,Color3.fromRGB(83,189,235))
+end
+
+local d=label(
+aB.Bubble,
+aB.Text,
+al,
+ay.TextColor or aq,
+aB.IsSystem and Enum.TextXAlignment.Center or nil
+)
+d.Visible=aB.Text~=""
+
+local f=ai("Frame",{
+Parent=aB.Bubble,
+Size=UDim2.new(1,0,0,0),
+AutomaticSize="Y",
+BackgroundTransparency=1,
+Visible=false,
+},{list(ao.Tab and ao.Tab.Gap or 4)})
+
+if not aB.IsSystem and ay.Time~=false then
+label(aB.Bubble,ay.Time or os.date"%H:%M",11,ar,Enum.TextXAlignment.Right)
+end
+
+
+ao.ElementsModule.Load(
+aB,
+f,
+ao.ElementsModule.Elements,
+ao.Window,
+ao.WindUI,
+function()
+local g=atBottom()
+f.Visible=true
+resize(aB)
+if g then
+ap:ScrollToBottom()
+end
+end,
+ao.ElementsModule,
+ao.UIScale,
+ao.Tab
+)
+
+function aB.SetText(g,h)
+aB.Text=tostring(h)
+d.Text=aB.Text
+d.Visible=aB.Text~=""
+resize(aB)
+end
+
+function aB.Remove(g)
+remove(aB)
+end
+
+table.insert(ap.Messages,aB)
+resize(aB)
+
+while#ap.Messages>ap.MaxMessages do
+remove(ap.Messages[1])
+task.wait(0.01)
+end
+
+if aA then
+ap:ScrollToBottom()
+end
+
+return aB
+end
+
+local ax={
+info=Color3.fromRGB(32,44,51),
+success=Color3.fromRGB(20,90,50),
+warn=Color3.fromRGB(120,90,20),
+error=Color3.fromRGB(120,35,35),
+}
+
+function ap.Log(ay,az,aA)
+return ap:AddMessage{
+Text="["..os.date"%H:%M:%S".."] "..tostring(az),
+Side="System",
+Color=ax[aA or"info"]or ax.info,
+}
+end
+
+function ap.Clear(ay)
+local az=ap.Messages
+ap.Messages={}
+for aA,aB in next,az do
+aB.Row:Destroy()
+task.wait(0.01)
+end
+end
+
+function ap.SetTitle(ay,az)
+ap.Title=az
+if av then
+av.Text=az
+end
+end
+
+function ap.Destroy(ay)
+as:Destroy()
+end
+
+af.AddSignal(aw:GetPropertyChangedSignal"AbsoluteSize",function()
+for ay,az in next,ap.Messages do
+resize(az)
+end
+end)
+
+if ap.ShowInput then
+local ay=ai("TextBox",{
+Parent=as,
+Position=UDim2.new(0,8,1,-44),
+Size=UDim2.new(1,-60,0,36),
+BackgroundColor3=ap.OtherColor,
+TextColor3=aq,
+PlaceholderColor3=ar,
+PlaceholderText=ao.Placeholder or"Escribe un mensaje",
+Text="",
+TextSize=al,
+TextXAlignment="Left",
+ClearTextOnFocus=false,
+ClipsDescendants=true,
+FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
+},{corner(18),padding(8)})
+
+local az=ai("TextButton",{
+Parent=as,
+Position=UDim2.new(1,-44,1,-44),
+Size=UDim2.new(0,36,0,36),
+BackgroundColor3=Color3.fromRGB(0,168,132),
+Text=">",
+TextSize=18,
+TextColor3=aq,
+},{corner(18)})
+
+local function send()
+local aA=ay.Text
+if not string.match(aA,"%S")then
+return
+end
+ay.Text=""
+if ap.AutoAdd then
+ap:AddMessage{Text=aA,Side="Right"}
+end
+af.SafeCallback(ap.Callback,aA)
+end
+
+af.AddSignal(az.MouseButton1Click,send)
+af.AddSignal(ay.FocusLost,function(aA)
+if aA then
+send()
+end
+end)
+end
+
+return ap.__type,ap
+end
+
+return ak end function a.ag()
+
 return{
 Elements={
 Paragraph=a.load'J',
@@ -35747,6 +36086,7 @@ HStack=a.load'ac',
 VStack=a.load'ad',
 Viewport=a.load'ae',
 
+ChatBox=a.load'af',
 },
 Load=function(aa,af,ai,ak,al,am,an,ao,ap)
 for aq,ar in next,ai do
@@ -35874,7 +36214,7 @@ end
 end
 end
 end,
-}end function a.ag()
+}end function a.ah()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -36328,7 +36668,7 @@ end
 
 
 
-local aA=a.load'af'
+local aA=a.load'ag'
 
 aA.Load(
 ar,
@@ -36522,7 +36862,7 @@ ao.OnChangeFunc(aq)
 end
 end
 
-return ao end function a.ah()
+return ao end function a.ai()
 
 local aa={}
 
@@ -36531,7 +36871,7 @@ local af=a.load'j'
 local ai=af.New
 local ak=af.Tween
 
-local al=a.load'ag'
+local al=a.load'ah'
 
 function aa.New(am,an,ao,ap,aq)
 local ar={
@@ -36701,7 +37041,7 @@ return ar
 end
 
 
-return aa end function a.ai()
+return aa end function a.aj()
 return{
 Tab="table-of-contents",
 Paragraph="type",
@@ -36714,7 +37054,7 @@ Dropdown="chevrons-up-down",
 Code="terminal",
 Colorpicker="palette",
 ProgressBar="chart-bar",
-}end function a.aj()
+}end function a.ak()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -36739,7 +37079,7 @@ Radius=22,
 Width=400,
 MaxHeight=380,
 
-Icons=a.load'ai',
+Icons=a.load'aj',
 }
 
 local aq=ak("TextBox",{
@@ -37257,7 +37597,7 @@ end)
 return ap
 end
 
-return af end function a.ak()
+return af end function a.al()
 
 
 
@@ -38934,8 +39274,8 @@ if aw.OpenButton and typeof(aw.OpenButton)=="table"then
 aw:EditOpenButton(aw.OpenButton)
 end
 
-local F=a.load'ag'
-local G=a.load'ah'
+local F=a.load'ah'
+local G=a.load'ai'
 local H=F.Init(aw,av.WindUI,av.WindUI.TooltipGui)
 H:OnChange(function(J)
 aw.CurrentTab=J
@@ -39392,7 +39732,7 @@ end)
 
 
 if not aw.HideSearchBar then
-local R=a.load'aj'
+local R=a.load'ak'
 local S=false
 
 
@@ -39788,7 +40128,7 @@ aa:SetTheme"Dark"
 aa:SetLanguage(as.Language)
 
 function aa.CreateWindow(az,aA)
-local aB=a.load'ak'
+local aB=a.load'al'
 
 if not am:IsStudio()and writefile then
 if not isfolder"WindUI"then
