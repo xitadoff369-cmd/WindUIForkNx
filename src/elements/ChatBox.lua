@@ -57,6 +57,68 @@ local function button(props, children)
 	return New("TextButton", props, children)
 end
 
+local assetCache = {}
+
+local function fileName(url)
+	local hash = 5381
+	for i = 1, #url do
+		hash = (hash * 33 + string.byte(url, i)) % 2147483647
+	end
+	return hash .. "-" .. #url
+end
+
+-- Devuelve el asset local de una imagen web, o nil y el motivo del fallo
+local function loadWebImage(url)
+	if assetCache[url] then
+		return assetCache[url]
+	end
+
+	local getAsset = getcustomasset or getsynasset
+	local request = Creator.Request
+	if not (getAsset and writefile and request) then
+		return nil, "tu ejecutor no soporta imagenes web"
+	end
+
+	local ok, response = pcall(request, { Url = url, Method = "GET" })
+	if not ok or not response then
+		return nil, "fallo la descarga: " .. tostring(response)
+	end
+	if response.StatusCode and response.StatusCode ~= 200 then
+		return nil, "HTTP " .. tostring(response.StatusCode)
+	end
+
+	local body = response.Body or ""
+	local extension
+	if string.sub(body, 2, 4) == "PNG" then
+		extension = ".png"
+	elseif string.sub(body, 1, 3) == "\255\216\255" then
+		extension = ".jpg"
+	elseif string.sub(body, 1, 3) == "GIF" then
+		return nil, "GIF no soportado"
+	elseif string.sub(body, 9, 12) == "WEBP" then
+		return nil, "WEBP no soportado"
+	else
+		return nil, "el enlace no es una imagen"
+	end
+
+	local success, asset = pcall(function()
+		for _, folder in next, { "WindUI", "WindUI/ChatBoxCache" } do
+			if makefolder and not (isfolder and isfolder(folder)) then
+				makefolder(folder)
+			end
+		end
+		local path = "WindUI/ChatBoxCache/" .. fileName(url) .. extension
+		writefile(path, body)
+		return getAsset(path)
+	end)
+	if not success then
+		return nil, "no se pudo guardar: " .. tostring(asset)
+	end
+
+	assetCache[url] = asset
+	return asset
+end
+
 function Element:New(Config)
 	local Chat = {
 		__type = "ChatBox",
@@ -92,6 +154,28 @@ function Element:New(Config)
 		if type(source) == "number" then
 			source = "rbxthumb://type=AvatarHeadShot&id=" .. source .. "&w=150&h=150"
 		end
+		if string.match(source, "^https?://") and not string.find(source, "roblox.com", 1, true) then
+			local image = New("ImageLabel", {
+				Parent = parent,
+				Size = size,
+				BackgroundTransparency = 1,
+				ScaleType = "Fit",
+			}, { corner(radius) })
+
+			task.spawn(function()
+				local asset, reason = loadWebImage(source)
+				if asset then
+					image.Image = asset
+				else
+					warn("[ ChatBox ] " .. reason .. " -> " .. source)
+					local failed = label(image, reason, 11, white, Enum.TextXAlignment.Center)
+					failed.AutomaticSize = Enum.AutomaticSize.None
+					failed.Size = UDim2.new(1, 0, 1, 0)
+				end
+			end)
+			return image
+		end
+
 		local frame = Creator.Image(source, source, radius, Config.Window.Folder, "Chat", false)
 		if frame then
 			frame.Size = size
@@ -555,6 +639,7 @@ function Element:New(Config)
 	})
 
 	local stickerButtons = {}
+	local InputBox
 
 	function Chat:ToggleStickers(state)
 		if state == nil then
@@ -594,10 +679,17 @@ function Element:New(Config)
 
 		Creator.AddSignal(cell.MouseButton1Click, function()
 			Chat:ToggleStickers(false)
-			if Chat.AutoAdd then
-				Chat:SendSticker(source, mine({}))
+			-- Si hay texto escrito, se envía junto al sticker
+			local text = InputBox and InputBox.Text or ""
+			if not string.match(text, "%S") then
+				text = ""
+			elseif InputBox then
+				InputBox.Text = ""
 			end
-			Creator.SafeCallback(Chat.OnSticker, source)
+			if Chat.AutoAdd then
+				Chat:SendSticker(source, mine({ Text = text }))
+			end
+			Creator.SafeCallback(Chat.OnSticker, source, text)
 		end)
 	end
 
@@ -641,6 +733,8 @@ function Element:New(Config)
 			TextSize = 18,
 			TextColor3 = white,
 		}, { corner(18) })
+
+		InputBox = Box
 
 		local StickerButton = button({
 			Parent = Main,
