@@ -35779,71 +35779,155 @@ ap.FontFace=Font.new(af.Font,Enum.FontWeight.SemiBold)
 return ai("TextButton",ap,aq)
 end
 
-function ak.New(ap,aq)
-local ar={
+local ap={}
+
+local function fileName(aq)
+local ar=5381
+for as=1,#aq do
+ar=(ar*33+string.byte(aq,as))%2147483647
+end
+return ar.."-"..#aq
+end
+
+
+local function loadWebImage(aq)
+if ap[aq]then
+return ap[aq]
+end
+
+local ar=getcustomasset or getsynasset
+local as=af.Request
+if not(ar and writefile and as)then
+return nil,"tu ejecutor no soporta imagenes web"
+end
+
+local at,au=pcall(as,{Url=aq,Method="GET"})
+if not at or not au then
+return nil,"fallo la descarga: "..tostring(au)
+end
+if au.StatusCode and au.StatusCode~=200 then
+return nil,"HTTP "..tostring(au.StatusCode)
+end
+
+local av=au.Body or""
+local aw
+if string.sub(av,2,4)=="PNG"then
+aw=".png"
+elseif string.sub(av,1,3)=="\255\216\255"then
+aw=".jpg"
+elseif string.sub(av,1,3)=="GIF"then
+return nil,"GIF no soportado"
+elseif string.sub(av,9,12)=="WEBP"then
+return nil,"WEBP no soportado"
+else
+return nil,"el enlace no es una imagen"
+end
+
+local ax,ay=pcall(function()
+for ax,ay in next,{"WindUI","WindUI/ChatBoxCache"}do
+if makefolder and not(isfolder and isfolder(ay))then
+makefolder(ay)
+end
+end
+local ax="WindUI/ChatBoxCache/"..fileName(aq)..aw
+writefile(ax,av)
+return ar(ax)
+end)
+if not ax then
+return nil,"no se pudo guardar: "..tostring(ay)
+end
+
+ap[aq]=ay
+return ay
+end
+
+function ak.New(aq,ar)
+local as={
 __type="ChatBox",
-Title=aq.Title,
-Height=aq.Height or 320,
-MaxMessages=aq.MaxMessages or 100,
-MyColor=aq.MyColor or Color3.fromRGB(0,92,75),
-OtherColor=aq.OtherColor or Color3.fromRGB(32,44,51),
-Background=aq.Background or Color3.fromRGB(11,20,26),
-ShowInput=aq.ShowInput~=false,
-AutoAdd=aq.AutoAdd~=false,
-Callback=aq.Callback or function()end,
+Title=ar.Title,
+Height=ar.Height or 320,
+MaxMessages=ar.MaxMessages or 100,
+MyColor=ar.MyColor or Color3.fromRGB(0,92,75),
+OtherColor=ar.OtherColor or Color3.fromRGB(32,44,51),
+Background=ar.Background or Color3.fromRGB(11,20,26),
+ShowInput=ar.ShowInput~=false,
+AutoAdd=ar.AutoAdd~=false,
+Callback=ar.Callback or function()end,
 Elements={},
 Messages={},
 Stickers={},
 MessageActions={},
-MenuTitle=aq.MenuTitle or"Opciones del mensaje",
-OnSticker=aq.OnSticker or function()end,
+MenuTitle=ar.MenuTitle or"Opciones del mensaje",
+OnSticker=ar.OnSticker or function()end,
 }
 
-local as=Color3.fromRGB(233,237,239)
-local at=Color3.fromRGB(150,165,172)
+local at=Color3.fromRGB(233,237,239)
+local au=Color3.fromRGB(150,165,172)
 
-local au=ai("Frame",{
-Parent=aq.Parent,
-Size=UDim2.new(1,0,0,ar.Height),
-BackgroundColor3=ar.Background,
+local av=ai("Frame",{
+Parent=ar.Parent,
+Size=UDim2.new(1,0,0,as.Height),
+BackgroundColor3=as.Background,
 ClipsDescendants=true,
 },{corner(14)})
 
 
-local function picture(av,aw,ax,ay)
-if type(av)=="number"then
-av="rbxthumb://type=AvatarHeadShot&id="..av.."&w=150&h=150"
+local function picture(aw,ax,ay,az)
+if type(aw)=="number"then
+aw="rbxthumb://type=AvatarHeadShot&id="..aw.."&w=150&h=150"
 end
-local az=af.Image(av,av,ax,aq.Window.Folder,"Chat",false)
-if az then
-az.Size=aw
-az.Parent=ay
+if string.match(aw,"^https?://")and not string.find(aw,"roblox.com",1,true)then
+local aA=ai("ImageLabel",{
+Parent=az,
+Size=ax,
+BackgroundTransparency=1,
+ScaleType="Fit",
+},{corner(ay)})
+
+task.spawn(function()
+local aB,b=loadWebImage(aw)
+if aB then
+aA.Image=aB
+else
+warn("[ ChatBox ] "..b.." -> "..aw)
+local d=label(aA,b,11,at,Enum.TextXAlignment.Center)
+d.AutomaticSize=Enum.AutomaticSize.None
+d.Size=UDim2.new(1,0,1,0)
 end
-return az
+end)
+return aA
 end
 
-local function copy(av)
-local aw=setclipboard or toclipboard
-local ax=aw and pcall(aw,av)
-aq.WindUI:Notify{
-Title=ax and"Copiado"or"No se pudo copiar",
-Content=ax and"Copiado al portapapeles"or"Tu ejecutor no soporta el portapapeles",
+local aA=af.Image(aw,aw,ay,ar.Window.Folder,"Chat",false)
+if aA then
+aA.Size=ax
+aA.Parent=az
+end
+return aA
+end
+
+local function copy(aw)
+local ax=setclipboard or toclipboard
+local ay=ax and pcall(ax,aw)
+ar.WindUI:Notify{
+Title=ay and"Copiado"or"No se pudo copiar",
+Content=ay and"Copiado al portapapeles"or"Tu ejecutor no soporta el portapapeles",
 Duration=2,
 }
 end
 
-local av=38
-local aw=ar.ShowInput and 50 or 0
+local aw=38
+local ax=as.ShowInput and 50 or 0
 
-local ax=label(au,ar.Title or"Chat",16,as)
-ax.AutomaticSize=Enum.AutomaticSize.None
-ax.Size=UDim2.new(1,-56,0,av)
-ax.Position=UDim2.new(0,12,0,0)
+local ay=label(av,as.Title or"Chat",16,at)
+ay.AutomaticSize=Enum.AutomaticSize.None
+ay.Size=UDim2.new(1,-56,0,aw)
+ay.Position=UDim2.new(0,12,0,0)
 
-local ay=ai("ScrollingFrame",{
-Parent=au,
-Position=UDim2.new(0,0,0,av),
-Size=UDim2.new(1,0,1,-(av+aw)),
+local az=ai("ScrollingFrame",{
+Parent=av,
+Position=UDim2.new(0,0,0,aw),
+Size=UDim2.new(1,0,1,-(aw+ax)),
 BackgroundTransparency=1,
 BorderSizePixel=0,
 ScrollBarThickness=3,
@@ -35852,115 +35936,115 @@ AutomaticCanvasSize="Y",
 ScrollingDirection="Y",
 },{list(6),padding(8)})
 
-ar.ElementFrame=au
+as.ElementFrame=av
 
 local function atBottom()
-return ay.CanvasPosition.Y+ay.AbsoluteWindowSize.Y>=ay.AbsoluteCanvasSize.Y-30
+return az.CanvasPosition.Y+az.AbsoluteWindowSize.Y>=az.AbsoluteCanvasSize.Y-30
 end
 
-function ar.ScrollToBottom(az)
+function as.ScrollToBottom(aA)
 task.defer(function()
 task.wait()
-if ay.Parent then
-ay.CanvasPosition=Vector2.new(0,ay.AbsoluteCanvasSize.Y)
+if az.Parent then
+az.CanvasPosition=Vector2.new(0,az.AbsoluteCanvasSize.Y)
 end
 end)
 end
 
 local function maxWidth()
-local az=ay.AbsoluteSize.X/(aq.UIScale or 1)
-return az>0 and math.floor(az*0.85)-an or 260
+local aA=az.AbsoluteSize.X/(ar.UIScale or 1)
+return aA>0 and math.floor(aA*0.85)-an or 260
 end
 
-local function resize(az)
-local aA=maxWidth()
-if az.StickerOnly and#az.Elements==0 then
-az.Bubble.Size=UDim2.new(0,ao+am*2,0,0)
+local function resize(aA)
+local aB=maxWidth()
+if aA.StickerOnly and#aA.Elements==0 then
+aA.Bubble.Size=UDim2.new(0,ao+am*2,0,0)
 return
 end
-if not az.IsSystem and#az.Elements==0 then
-local aB=0
-for b,d in next,string.split(az.Text,"\n")do
-aB=math.max(aB,textWidth(d,al))
+if not aA.IsSystem and#aA.Elements==0 then
+local b=0
+for d,f in next,string.split(aA.Text,"\n")do
+b=math.max(b,textWidth(f,al))
 end
-aB=math.max(aB,textWidth(az.Sender or"",13),60)
-aB=math.max(aB,az.Sticker and ao or 0)
-aA=math.min(aA,aB+am*2+12)
+b=math.max(b,textWidth(aA.Sender or"",13),60)
+b=math.max(b,aA.Sticker and ao or 0)
+aB=math.min(aB,b+am*2+12)
 end
-az.Bubble.Size=UDim2.new(0,aA,0,0)
+aA.Bubble.Size=UDim2.new(0,aB,0,0)
 end
 
-local az,aA
+local aA,aB
 
 local function closeMenu()
+aB=nil
+if aA then
+aA:Destroy()
 aA=nil
-if az then
-az:Destroy()
-az=nil
 end
 end
 
 
-function ar.AddMessageAction(aB,b)
-table.insert(ar.MessageActions,b)
-return b
+function as.AddMessageAction(b,d)
+table.insert(as.MessageActions,d)
+return d
 end
 
-function ar.RemoveMessageAction(aB,b)
-for d=#ar.MessageActions,1,-1 do
-if ar.MessageActions[d].Title==b then
-table.remove(ar.MessageActions,d)
+function as.RemoveMessageAction(b,d)
+for f=#as.MessageActions,1,-1 do
+if as.MessageActions[f].Title==d then
+table.remove(as.MessageActions,f)
 end
 end
 end
 
-ar:AddMessageAction{
+as:AddMessageAction{
 Title="Copiar texto",
-Visible=function(aB)
-return aB.Text~=""
+Visible=function(b)
+return b.Text~=""
 end,
-Callback=function(aB)
-copy(aB.Text)
+Callback=function(b)
+copy(b.Text)
 end,
 }
 
-ar:AddMessageAction{
+as:AddMessageAction{
 Title="Copiar URL del sticker",
-Visible=function(aB)
-return aB.Sticker~=nil
+Visible=function(b)
+return b.Sticker~=nil
 end,
-Callback=function(aB)
-copy(tostring(aB.Sticker))
+Callback=function(b)
+copy(tostring(b.Sticker))
 end,
 }
 
-local function openMenu(aB)
+local function openMenu(b)
 closeMenu()
-aA=aB
+aB=b
 
-az=button{
-Parent=au,
+aA=button{
+Parent=av,
 Size=UDim2.new(1,0,1,0),
 BackgroundColor3=Color3.new(0,0,0),
 BackgroundTransparency=0.45,
 ZIndex=20,
 }
 
-local b=ai("Frame",{
-Parent=az,
+local d=ai("Frame",{
+Parent=aA,
 AnchorPoint=Vector2.new(0.5,0.5),
 Position=UDim2.new(0.5,0,0.5,0),
 Size=UDim2.new(0.8,0,0.85,0),
-BackgroundColor3=ar.OtherColor,
+BackgroundColor3=as.OtherColor,
 Active=true,
 },{corner(12)})
 
-local d=label(b,ar.MenuTitle,15,as,Enum.TextXAlignment.Center)
-d.AutomaticSize=Enum.AutomaticSize.None
-d.Size=UDim2.new(1,0,0,36)
+local f=label(d,as.MenuTitle,15,at,Enum.TextXAlignment.Center)
+f.AutomaticSize=Enum.AutomaticSize.None
+f.Size=UDim2.new(1,0,0,36)
 
-local f=ai("ScrollingFrame",{
-Parent=b,
+local g=ai("ScrollingFrame",{
+Parent=d,
 Position=UDim2.new(0,0,0,36),
 Size=UDim2.new(1,0,1,-80),
 BackgroundTransparency=1,
@@ -35971,242 +36055,242 @@ AutomaticCanvasSize="Y",
 ScrollingDirection="Y",
 },{list(4),padding(6)})
 
-local function option(g,h,i,l)
-local m=button({
-Parent=i,
+local function option(h,i,l,m)
+local p=button({
+Parent=l,
 Size=UDim2.new(1,0,0,34),
-BackgroundColor3=h,
-Text=g,
+BackgroundColor3=i,
+Text=h,
 TextSize=14,
-TextColor3=as,
+TextColor3=at,
 },{corner(8)})
-af.AddSignal(m.MouseButton1Click,l)
-return m
+af.AddSignal(p.MouseButton1Click,m)
+return p
 end
 
-for g,h in next,ar.MessageActions do
-if not h.Visible or h.Visible(aB)then
-option(h.Title,ar.Background,f,function()
+for h,i in next,as.MessageActions do
+if not i.Visible or i.Visible(b)then
+option(i.Title,as.Background,g,function()
 closeMenu()
-af.SafeCallback(h.Callback,aB)
+af.SafeCallback(i.Callback,b)
 end)
 end
 end
 
-local g=option("Cerrar",Color3.fromRGB(120,35,35),b,closeMenu)
-g.AnchorPoint=Vector2.new(0.5,1)
-g.Position=UDim2.new(0.5,0,1,-6)
-g.Size=UDim2.new(1,-12,0,34)
+local h=option("Cerrar",Color3.fromRGB(120,35,35),d,closeMenu)
+h.AnchorPoint=Vector2.new(0.5,1)
+h.Position=UDim2.new(0.5,0,1,-6)
+h.Size=UDim2.new(1,-12,0,34)
 end
 
-local function remove(aB)
-if aA==aB then
+local function remove(b)
+if aB==b then
 closeMenu()
 end
-local b=table.find(ar.Messages,aB)
-if b then
-table.remove(ar.Messages,b)
+local d=table.find(as.Messages,b)
+if d then
+table.remove(as.Messages,d)
 end
-aB.Row:Destroy()
+b.Row:Destroy()
 end
 
 
-function ar.AddMessage(aB,b)
-if type(b)=="string"then
-b={Text=b}
+function as.AddMessage(b,d)
+if type(d)=="string"then
+d={Text=d}
 end
-b=b or{}
+d=d or{}
 
-local d=b.Side or"Left"
-local f=d=="Right"or atBottom()
+local f=d.Side or"Left"
+local g=f=="Right"or atBottom()
 
-local g={
+local h={
 __type="ChatMessage",
 Elements={},
-Text=tostring(b.Text or""),
-Sender=b.Sender,
-IsSystem=d=="System",
-Avatar=b.Avatar,
-Sticker=b.Sticker,
+Text=tostring(d.Text or""),
+Sender=d.Sender,
+IsSystem=f=="System",
+Avatar=d.Avatar,
+Sticker=d.Sticker,
 }
-g.StickerOnly=g.Sticker~=nil and g.Text==""
+h.StickerOnly=h.Sticker~=nil and h.Text==""
 
-g.Row=ai("Frame",{
-Parent=ay,
+h.Row=ai("Frame",{
+Parent=az,
 Size=UDim2.new(1,0,0,0),
 AutomaticSize="Y",
 BackgroundTransparency=1,
 })
 
-local h=d=="Right"and 1 or(d=="System"and 0.5 or 0)
+local i=f=="Right"and 1 or(f=="System"and 0.5 or 0)
 
-local i=0
-if g.Avatar and not g.IsSystem then
-i=d=="Right"and-(an+6)or an+6
-local l=ai("Frame",{
-Parent=g.Row,
-AnchorPoint=Vector2.new(h,0),
-Position=UDim2.new(h,0,0,0),
+local l=0
+if h.Avatar and not h.IsSystem then
+l=f=="Right"and-(an+6)or an+6
+local m=ai("Frame",{
+Parent=h.Row,
+AnchorPoint=Vector2.new(i,0),
+Position=UDim2.new(i,0,0,0),
 Size=UDim2.new(0,an,0,an),
 BackgroundTransparency=1,
 })
-picture(g.Avatar,UDim2.new(1,0,1,0),an/2,l)
+picture(h.Avatar,UDim2.new(1,0,1,0),an/2,m)
 end
 
-g.Bubble=button({
-Parent=g.Row,
-AnchorPoint=Vector2.new(h,0),
-Position=UDim2.new(h,i,0,0),
+h.Bubble=button({
+Parent=h.Row,
+AnchorPoint=Vector2.new(i,0),
+Position=UDim2.new(i,l,0,0),
 AutomaticSize="Y",
-BackgroundTransparency=g.StickerOnly and 1 or 0,
-BackgroundColor3=b.Color
-or(d=="Right"and ar.MyColor or ar.OtherColor),
+BackgroundTransparency=h.StickerOnly and 1 or 0,
+BackgroundColor3=d.Color
+or(f=="Right"and as.MyColor or as.OtherColor),
 },{corner(10),padding(am),list(4)})
 
-if b.Sender then
-label(g.Bubble,b.Sender,13,Color3.fromRGB(83,189,235)).LayoutOrder=1
+if d.Sender then
+label(h.Bubble,d.Sender,13,Color3.fromRGB(83,189,235)).LayoutOrder=1
 end
 
-if g.Sticker then
-local l=ai("Frame",{
-Parent=g.Bubble,
+if h.Sticker then
+local m=ai("Frame",{
+Parent=h.Bubble,
 Size=UDim2.new(0,ao,0,ao),
 BackgroundTransparency=1,
 LayoutOrder=2,
 })
-picture(g.Sticker,UDim2.new(1,0,1,0),8,l)
+picture(h.Sticker,UDim2.new(1,0,1,0),8,m)
 end
 
-local l=label(
-g.Bubble,
-g.Text,
+local m=label(
+h.Bubble,
+h.Text,
 al,
-b.TextColor or as,
-g.IsSystem and Enum.TextXAlignment.Center or nil
+d.TextColor or at,
+h.IsSystem and Enum.TextXAlignment.Center or nil
 )
-l.LayoutOrder=3
-l.Visible=g.Text~=""
+m.LayoutOrder=3
+m.Visible=h.Text~=""
 
-local m=ai("Frame",{
-Parent=g.Bubble,
+local p=ai("Frame",{
+Parent=h.Bubble,
 Size=UDim2.new(1,0,0,0),
 AutomaticSize="Y",
 BackgroundTransparency=1,
 Visible=false,
 LayoutOrder=4,
-},{list(aq.Tab and aq.Tab.Gap or 4)})
+},{list(ar.Tab and ar.Tab.Gap or 4)})
 
-if not g.IsSystem and b.Time~=false then
-label(g.Bubble,b.Time or os.date"%H:%M",11,at,Enum.TextXAlignment.Right).LayoutOrder=5
+if not h.IsSystem and d.Time~=false then
+label(h.Bubble,d.Time or os.date"%H:%M",11,au,Enum.TextXAlignment.Right).LayoutOrder=5
 end
 
-if not g.IsSystem then
-af.AddSignal(g.Bubble.MouseButton1Click,function()
-openMenu(g)
+if not h.IsSystem then
+af.AddSignal(h.Bubble.MouseButton1Click,function()
+openMenu(h)
 end)
 end
 
 
-aq.ElementsModule.Load(
-g,
-m,
-aq.ElementsModule.Elements,
-aq.Window,
-aq.WindUI,
+ar.ElementsModule.Load(
+h,
+p,
+ar.ElementsModule.Elements,
+ar.Window,
+ar.WindUI,
 function()
-local p=atBottom()
-m.Visible=true
-g.Bubble.BackgroundTransparency=0
-resize(g)
-if p then
-ar:ScrollToBottom()
+local r=atBottom()
+p.Visible=true
+h.Bubble.BackgroundTransparency=0
+resize(h)
+if r then
+as:ScrollToBottom()
 end
 end,
-aq.ElementsModule,
-aq.UIScale,
-aq.Tab
+ar.ElementsModule,
+ar.UIScale,
+ar.Tab
 )
 
-function g.SetText(p,r)
-g.Text=tostring(r)
-l.Text=g.Text
-l.Visible=g.Text~=""
-resize(g)
+function h.SetText(r,u)
+h.Text=tostring(u)
+m.Text=h.Text
+m.Visible=h.Text~=""
+resize(h)
 end
 
-function g.Remove(p)
-remove(g)
+function h.Remove(r)
+remove(h)
 end
 
-table.insert(ar.Messages,g)
-resize(g)
+table.insert(as.Messages,h)
+resize(h)
 
-while#ar.Messages>ar.MaxMessages do
-remove(ar.Messages[1])
+while#as.Messages>as.MaxMessages do
+remove(as.Messages[1])
 task.wait(0.01)
 end
 
-if f then
-ar:ScrollToBottom()
+if g then
+as:ScrollToBottom()
 end
 
-return g
+return h
 end
 
-local aB={
+local b={
 info=Color3.fromRGB(32,44,51),
 success=Color3.fromRGB(20,90,50),
 warn=Color3.fromRGB(120,90,20),
 error=Color3.fromRGB(120,35,35),
 }
 
-function ar.Log(b,d,f)
-return ar:AddMessage{
-Text="["..os.date"%H:%M:%S".."] "..tostring(d),
+function as.Log(d,f,g)
+return as:AddMessage{
+Text="["..os.date"%H:%M:%S".."] "..tostring(f),
 Side="System",
-Color=aB[f or"info"]or aB.info,
+Color=b[g or"info"]or b.info,
 }
 end
 
-function ar.Clear(b)
+function as.Clear(d)
 closeMenu()
-local d=ar.Messages
-ar.Messages={}
-for f,g in next,d do
-g.Row:Destroy()
+local f=as.Messages
+as.Messages={}
+for g,h in next,f do
+h.Row:Destroy()
 task.wait(0.01)
 end
 end
 
-function ar.SetTitle(b,d)
-ar.Title=d
-if ax then
-ax.Text=d
+function as.SetTitle(d,f)
+as.Title=f
+if ay then
+ay.Text=f
 end
 end
 
-function ar.Destroy(b)
-au:Destroy()
+function as.Destroy(d)
+av:Destroy()
 end
 
-af.AddSignal(ay:GetPropertyChangedSignal"AbsoluteSize",function()
-for b,d in next,ar.Messages do
-resize(d)
+af.AddSignal(az:GetPropertyChangedSignal"AbsoluteSize",function()
+for d,f in next,as.Messages do
+resize(f)
 end
 end)
 
 
-local b=button{
-Parent=au,
-Position=UDim2.new(0,0,0,av),
-Size=UDim2.new(1,0,1,-av),
-BackgroundColor3=ar.Background,
+local d=button{
+Parent=av,
+Position=UDim2.new(0,0,0,aw),
+Size=UDim2.new(1,0,1,-aw),
+BackgroundColor3=as.Background,
 Visible=false,
 ZIndex=10,
 }
 
-local d=ai("ScrollingFrame",{
-Parent=b,
+local f=ai("ScrollingFrame",{
+Parent=d,
 Size=UDim2.new(1,0,1,0),
 BackgroundTransparency=1,
 BorderSizePixel=0,
@@ -36214,50 +36298,50 @@ ScrollBarThickness=3,
 CanvasSize=UDim2.new(),
 AutomaticCanvasSize="Y",
 ScrollingDirection="Y",
-},{list(aq.Tab and aq.Tab.Gap or 6),padding(8)})
+},{list(ar.Tab and ar.Tab.Gap or 6),padding(8)})
 
-ar.Settings={__type="ChatSettings",Elements={}}
-aq.ElementsModule.Load(
-ar.Settings,
-d,
-aq.ElementsModule.Elements,
-aq.Window,
-aq.WindUI,
+as.Settings={__type="ChatSettings",Elements={}}
+ar.ElementsModule.Load(
+as.Settings,
+f,
+ar.ElementsModule.Elements,
+ar.Window,
+ar.WindUI,
 nil,
-aq.ElementsModule,
-aq.UIScale,
-aq.Tab
+ar.ElementsModule,
+ar.UIScale,
+ar.Tab
 )
 
-local f=button{
-Parent=au,
+local g=button{
+Parent=av,
 Position=UDim2.new(1,-38,0,3),
 Size=UDim2.new(0,32,0,32),
 BackgroundTransparency=1,
 Text="⚙️",
 TextSize=18,
-TextColor3=as,
+TextColor3=at,
 }
 
-function ar.ToggleSettings(g,h)
-if h==nil then
-h=not b.Visible
+function as.ToggleSettings(h,i)
+if i==nil then
+i=not d.Visible
 end
-b.Visible=h
-f.Text=h and"X"or"⚙️"
+d.Visible=i
+g.Text=i and"X"or"⚙️"
 end
 
-af.AddSignal(f.MouseButton1Click,function()
-ar:ToggleSettings()
+af.AddSignal(g.MouseButton1Click,function()
+as:ToggleSettings()
 end)
 
 
-local g=ai("ScrollingFrame",{
-Parent=au,
+local h=ai("ScrollingFrame",{
+Parent=av,
 AnchorPoint=Vector2.new(0,1),
-Position=UDim2.new(0,8,1,-aw),
+Position=UDim2.new(0,8,1,-ax),
 Size=UDim2.new(1,-16,0,150),
-BackgroundColor3=ar.OtherColor,
+BackgroundColor3=as.OtherColor,
 BorderSizePixel=0,
 ScrollBarThickness=3,
 CanvasSize=UDim2.new(),
@@ -36276,76 +36360,84 @@ SortOrder=Enum.SortOrder.LayoutOrder,
 }),
 })
 
-local h={}
+local i={}
+local l
 
-function ar.ToggleStickers(i,l)
-if l==nil then
-l=not g.Visible
+function as.ToggleStickers(m,p)
+if p==nil then
+p=not h.Visible
 end
-g.Visible=l
-end
-
-function ar.SendSticker(i,l,m)
-m=table.clone(m or{})
-m.Sticker=l
-m.Side=m.Side or"Right"
-return ar:AddMessage(m)
+h.Visible=p
 end
 
-
-local function mine(i)
-i.Side="Right"
-i.Sender=aq.MyName
-i.Avatar=aq.MyAvatar
-return i
+function as.SendSticker(m,p,r)
+r=table.clone(r or{})
+r.Sticker=p
+r.Side=r.Side or"Right"
+return as:AddMessage(r)
 end
 
-function ar.AddSticker(i,l)
-if h[l]then
+
+local function mine(m)
+m.Side="Right"
+m.Sender=ar.MyName
+m.Avatar=ar.MyAvatar
+return m
+end
+
+function as.AddSticker(m,p)
+if i[p]then
 return
 end
-table.insert(ar.Stickers,l)
+table.insert(as.Stickers,p)
 
-local m=button({
-Parent=g,
-BackgroundColor3=ar.Background,
-LayoutOrder=#ar.Stickers,
+local r=button({
+Parent=h,
+BackgroundColor3=as.Background,
+LayoutOrder=#as.Stickers,
 },{corner(8)})
-picture(l,UDim2.new(1,0,1,0),8,m)
-h[l]=m
+picture(p,UDim2.new(1,0,1,0),8,r)
+i[p]=r
 
-af.AddSignal(m.MouseButton1Click,function()
-ar:ToggleStickers(false)
-if ar.AutoAdd then
-ar:SendSticker(l,mine{})
+af.AddSignal(r.MouseButton1Click,function()
+as:ToggleStickers(false)
+
+local u=l and l.Text or""
+if not string.match(u,"%S")then
+u=""
+elseif l then
+l.Text=""
 end
-af.SafeCallback(ar.OnSticker,l)
+if as.AutoAdd then
+as:SendSticker(p,mine{Text=u})
+end
+af.SafeCallback(as.OnSticker,p,u)
 end)
 end
 
-function ar.RemoveSticker(i,l)
-local m=h[l]
-if m then
-m:Destroy()
-h[l]=nil
-table.remove(ar.Stickers,table.find(ar.Stickers,l))
+function as.RemoveSticker(m,p)
+local r=i[p]
+if r then
+r:Destroy()
+i[p]=nil
+table.remove(as.Stickers,table.find(as.Stickers,p))
 end
 end
 
-for i,l in next,aq.Stickers or{}do
-ar:AddSticker(l)
+for m,p in next,ar.Stickers or{}do
+as:AddSticker(p)
 task.wait(0.01)
 end
 
-if ar.ShowInput then
-local i=ai("TextBox",{
-Parent=au,
+if as.ShowInput then
+local m=ai("TextBox",{
+Parent=av,
 Position=UDim2.new(0,8,1,-44),
 Size=UDim2.new(1,-104,0,36),
-BackgroundColor3=ar.OtherColor,
-TextColor3=as,
-PlaceholderColor3=at,
-PlaceholderText=aq.Placeholder or"Escribe un mensaje",
+BackgroundColor3=as.OtherColor,
+TextColor3=at,
+PlaceholderColor3=au,
+PlaceholderText=ar.Placeholder or"Escribe un mensaje",
 Text="",
 TextSize=al,
 TextXAlignment="Left",
@@ -36354,51 +36446,53 @@ ClipsDescendants=true,
 FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
 },{corner(18),padding(8)})
 
-local l=ai("TextButton",{
-Parent=au,
+local p=ai("TextButton",{
+Parent=av,
 Position=UDim2.new(1,-44,1,-44),
 Size=UDim2.new(0,36,0,36),
 BackgroundColor3=Color3.fromRGB(0,168,132),
 Text=">",
 TextSize=18,
-TextColor3=as,
+TextColor3=at,
 },{corner(18)})
 
-local m=button({
-Parent=au,
+l=m
+
+local r=button({
+Parent=av,
 Position=UDim2.new(1,-88,1,-44),
 Size=UDim2.new(0,36,0,36),
-BackgroundColor3=ar.OtherColor,
+BackgroundColor3=as.OtherColor,
 Text="😊",
 TextSize=18,
-TextColor3=as,
+TextColor3=at,
 },{corner(18)})
 
-af.AddSignal(m.MouseButton1Click,function()
-ar:ToggleStickers()
+af.AddSignal(r.MouseButton1Click,function()
+as:ToggleStickers()
 end)
 
 local function send()
-local p=i.Text
-if not string.match(p,"%S")then
+local u=m.Text
+if not string.match(u,"%S")then
 return
 end
-i.Text=""
-if ar.AutoAdd then
-ar:AddMessage(mine{Text=p})
+m.Text=""
+if as.AutoAdd then
+as:AddMessage(mine{Text=u})
 end
-af.SafeCallback(ar.Callback,p)
+af.SafeCallback(as.Callback,u)
 end
 
-af.AddSignal(l.MouseButton1Click,send)
-af.AddSignal(i.FocusLost,function(p)
-if p then
+af.AddSignal(p.MouseButton1Click,send)
+af.AddSignal(m.FocusLost,function(u)
+if u then
 send()
 end
 end)
 end
 
-return ar.__type,ar
+return as.__type,as
 end
 
 return ak end function a.ag()
