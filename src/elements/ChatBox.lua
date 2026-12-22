@@ -37,6 +37,7 @@ local function label(parent, text, size, color, align)
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = "Y",
 		TextWrapped = true,
+		RichText = false,
 		Text = text,
 		TextSize = size,
 		TextColor3 = color,
@@ -249,7 +250,11 @@ function Element:New(Config)
 			for _, line in next, string.split(msg.Text, "\n") do
 				needed = math.max(needed, textWidth(line, TEXT_SIZE))
 			end
-			needed = math.max(needed, textWidth(msg.Sender or "", 13), 60)
+			local nameWidth = textWidth(msg.Sender or "", 13)
+			if msg.Tag then
+				nameWidth = nameWidth + textWidth(msg.Tag.Text, 13) + 14
+			end
+			needed = math.max(needed, nameWidth, 60)
 			needed = math.max(needed, msg.Sticker and STICKER or 0)
 			width = math.min(width, needed + PAD * 2 + 12)
 		end
@@ -410,6 +415,7 @@ function Element:New(Config)
 			IsSystem = side == "System",
 			Avatar = data.Avatar,
 			Sticker = data.Sticker,
+			Tag = data.Tag, -- { Text = "Owner", Color = Color3 }
 		}
 		msg.StickerOnly = msg.Sticker ~= nil and msg.Text == ""
 
@@ -446,7 +452,39 @@ function Element:New(Config)
 		}, { corner(10), padding(PAD), list(4) })
 
 		if data.Sender then
-			label(msg.Bubble, data.Sender, 13, Color3.fromRGB(83, 189, 235)).LayoutOrder = 1
+			if data.Tag then
+				local NameRow = New("Frame", {
+					Parent = msg.Bubble,
+					Size = UDim2.new(1, 0, 0, 0),
+					AutomaticSize = "Y",
+					BackgroundTransparency = 1,
+					LayoutOrder = 1,
+				}, {
+					New("UIListLayout", {
+						FillDirection = "Horizontal",
+						Padding = UDim.new(0, 6),
+						SortOrder = Enum.SortOrder.LayoutOrder,
+					}),
+				})
+
+				local function inline(text, color, order)
+					local item = label(NameRow, text, 13, color)
+					item.TextWrapped = false
+					item.AutomaticSize = Enum.AutomaticSize.XY
+					item.Size = UDim2.new(0, 0, 0, 0)
+					item.LayoutOrder = order
+					return item
+				end
+
+				inline(data.Sender, Color3.fromRGB(83, 189, 235), 1)
+
+				local color = data.Tag.Color or Color3.fromRGB(255, 215, 0)
+				local tag = inline(data.Tag.Text, color, 2)
+				tag.FontFace = Font.new(Creator.Font, Enum.FontWeight.Bold)
+				New("UIStroke", { Parent = tag, Color = color, Thickness = 1.5, Transparency = 0.6 })
+			else
+				label(msg.Bubble, data.Sender, 13, Color3.fromRGB(83, 189, 235)).LayoutOrder = 1
+			end
 		end
 
 		if msg.Sticker then
