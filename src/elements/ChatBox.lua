@@ -207,6 +207,36 @@ function Element:New(Config)
 	TitleLabel.Size = UDim2.new(1, -56, 0, top)
 	TitleLabel.Position = UDim2.new(0, 12, 0, 0)
 
+	-- Interruptor opcional en la cabecera: Config.HeaderSwitch = { Value, Callback }
+	if Config.HeaderSwitch then
+		local state = Config.HeaderSwitch.Value ~= false
+		TitleLabel.Size = UDim2.new(1, -134, 0, top)
+
+		local Track = button({
+			Parent = Main,
+			Position = UDim2.new(1, -122, 0, 9),
+			Size = UDim2.new(0, 40, 0, 20),
+		}, { corner(10) })
+
+		local Knob = New("Frame", {
+			Parent = Track,
+			Size = UDim2.new(0, 16, 0, 16),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+		}, { corner(8) })
+
+		local function paint()
+			Track.BackgroundColor3 = state and Color3.fromRGB(40, 170, 100) or Color3.fromRGB(90, 95, 110)
+			Knob.Position = state and UDim2.new(1, -18, 0, 2) or UDim2.new(0, 2, 0, 2)
+		end
+		paint()
+
+		Creator.AddSignal(Track.MouseButton1Click, function()
+			state = not state
+			paint()
+			Creator.SafeCallback(Config.HeaderSwitch.Callback, state)
+		end)
+	end
+
 	local Scroll = New("ScrollingFrame", {
 		Parent = Main,
 		Position = UDim2.new(0, 0, 0, top),
@@ -716,6 +746,13 @@ function Element:New(Config)
 	Empty.AnchorPoint = Vector2.new(0.5, 0.5)
 	Empty.Position = UDim2.new(0.5, 0, 0.45, 0)
 	Empty.Size = UDim2.new(1, -40, 0, 0)
+
+	local emptyText = Empty.Text
+
+	-- Cambia el aviso del chat vacío; sin argumento vuelve al normal
+	function Chat:SetEmptyText(text)
+		Empty.Text = text or emptyText
+	end
 
 	local function updateDown()
 		local away = #Chat.Messages > 0 and not atBottom()
