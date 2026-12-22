@@ -36048,9 +36048,9 @@ ZIndex=20,
 
 local d=ai("Frame",{
 Parent=aA,
-AnchorPoint=Vector2.new(0.5,0.5),
-Position=UDim2.new(0.5,0,0.5,0),
-Size=UDim2.new(0.8,0,0.85,0),
+AnchorPoint=Vector2.new(0.5,1),
+Position=UDim2.new(0.5,0,1,-6),
+Size=UDim2.new(1,-12,0.82,0),
 BackgroundColor3=as.OtherColor,
 Active=true,
 },{corner(12)})
@@ -36109,7 +36109,7 @@ end)
 end
 end
 
-local l=option("Cerrar",Color3.fromRGB(120,35,35),d,closeMenu)
+local l=option("Cancel",Color3.fromRGB(120,35,35),d,closeMenu)
 l.AnchorPoint=Vector2.new(0.5,1)
 l.Position=UDim2.new(0.5,0,1,-6)
 l.Size=UDim2.new(1,-12,0,34)
@@ -36320,6 +36320,8 @@ end
 
 if g then
 as:ScrollToBottom()
+elseif as.CountUnread and not h.IsSystem then
+as:CountUnread()
 end
 
 return h
@@ -36418,14 +36420,57 @@ function as.Destroy(f)
 av:Destroy()
 end
 
+local f=0
+local g=button({
+Parent=av,
+AnchorPoint=Vector2.new(1,1),
+Position=UDim2.new(1,-10,1,-(ax+48)),
+Size=UDim2.new(0,38,0,38),
+BackgroundColor3=as.OtherColor,
+Text="↓",
+TextSize=18,
+TextColor3=at,
+Visible=false,
+ZIndex=3,
+},{corner(19)})
+
+local h=label(av,"No messages yet 👋\nWrite below, or tap 😊 to send a sticker.\nTap any message to reply or copy.",13,au,Enum.TextXAlignment.Center)
+h.AnchorPoint=Vector2.new(0.5,0.5)
+h.Position=UDim2.new(0.5,0,0.45,0)
+h.Size=UDim2.new(1,-40,0,0)
+
+local function updateDown()
+local i=#as.Messages>0 and not atBottom()
+if not i then
+f=0
+end
+g.Visible=i
+g.Text=f>0 and("↓ "..math.min(f,99))or"↓"
+h.Visible=#as.Messages==0
+end
+
+af.AddSignal(az:GetPropertyChangedSignal"CanvasPosition",updateDown)
+af.AddSignal(az:GetPropertyChangedSignal"AbsoluteCanvasSize",updateDown)
+
+af.AddSignal(g.MouseButton1Click,function()
+as:ScrollToBottom()
+end)
+
+function as.CountUnread(i)
+if g.Visible then
+f=f+1
+updateDown()
+end
+end
+
 af.AddSignal(az:GetPropertyChangedSignal"AbsoluteSize",function()
-for f,g in next,as.Messages do
-resize(g)
+for i,l in next,as.Messages do
+resize(l)
 end
 end)
 
 
-local f=button{
+local i=button{
 Parent=av,
 Position=UDim2.new(0,0,0,aw),
 Size=UDim2.new(1,0,1,-aw),
@@ -36434,8 +36479,8 @@ Visible=false,
 ZIndex=10,
 }
 
-local g=ai("ScrollingFrame",{
-Parent=f,
+local l=ai("ScrollingFrame",{
+Parent=i,
 Size=UDim2.new(1,0,1,0),
 BackgroundTransparency=1,
 BorderSizePixel=0,
@@ -36448,7 +36493,7 @@ ScrollingDirection="Y",
 as.Settings={__type="ChatSettings",Elements={}}
 ar.ElementsModule.Load(
 as.Settings,
-g,
+l,
 ar.ElementsModule.Elements,
 ar.Window,
 ar.WindUI,
@@ -36458,7 +36503,7 @@ ar.UIScale,
 ar.Tab
 )
 
-local h=button{
+local m=button{
 Parent=av,
 Position=UDim2.new(1,-38,0,3),
 Size=UDim2.new(0,32,0,32),
@@ -36468,170 +36513,351 @@ TextSize=18,
 TextColor3=at,
 }
 
-function as.ToggleSettings(i,l)
-if l==nil then
-l=not f.Visible
+function as.ToggleSettings(p,r)
+if r==nil then
+r=not i.Visible
 end
-f.Visible=l
-h.Text=l and"X"or"⚙️"
+i.Visible=r
+m.Text=r and"X"or"⚙️"
 end
 
-af.AddSignal(h.MouseButton1Click,function()
+af.AddSignal(m.MouseButton1Click,function()
 as:ToggleSettings()
 end)
 
 
-local i=ai("ScrollingFrame",{
+local p=ai("Frame",{
 Parent=av,
 AnchorPoint=Vector2.new(0,1),
-Position=UDim2.new(0,8,1,-ax),
-Size=UDim2.new(1,-16,0,150),
+Position=UDim2.new(0,6,1,-ax),
+Size=UDim2.new(1,-12,0,178),
 BackgroundColor3=as.OtherColor,
+Active=true,
+Visible=false,
+ZIndex=5,
+},{corner(14)})
+
+local r=label(p,"Stickers",14,at)
+r.AutomaticSize=Enum.AutomaticSize.None
+r.Size=UDim2.new(1,-90,0,30)
+r.Position=UDim2.new(0,12,0,2)
+
+local u=button({
+Parent=p,
+Position=UDim2.new(1,-74,0,5),
+Size=UDim2.new(0,66,0,24),
+BackgroundColor3=as.Background,
+Text="Edit",
+TextSize=13,
+TextColor3=at,
+Visible=ar.OnRemoveSticker~=nil,
+},{corner(12)})
+
+local v=ai("ScrollingFrame",{
+Parent=p,
+Position=UDim2.new(0,0,0,34),
+Size=UDim2.new(1,0,1,-34),
+BackgroundTransparency=1,
 BorderSizePixel=0,
 ScrollBarThickness=3,
 CanvasSize=UDim2.new(),
 AutomaticCanvasSize="Y",
 ScrollingDirection="Y",
-Active=true,
-Visible=false,
-ZIndex=5,
 },{
-corner(10),
 padding(8),
 ai("UIGridLayout",{
-CellSize=UDim2.new(0,64,0,64),
+CellSize=UDim2.new(0,62,0,62),
 CellPadding=UDim2.new(0,6,0,6),
 SortOrder=Enum.SortOrder.LayoutOrder,
 }),
 })
 
-local l={}
-local m
+local x=false
+local z={}
 
-function as.ToggleStickers(p,r)
-if r==nil then
-r=not i.Visible
+local function setEditing(A)
+x=A
+u.Text=A and"Done"or"Edit"
+r.Text=A and"Tap a sticker to delete it"or"Stickers"
+for B,C in next,z do
+C.Visible=A
 end
-i.Visible=r
 end
-
-function as.SendSticker(p,r,u)
-u=table.clone(u or{})
-u.Sticker=r
-u.Side=u.Side or"Right"
-return as:AddMessage(u)
-end
-
-
-local function mine(p)
-p.Side="Right"
-p.Sender=ar.MyName
-p.Avatar=ar.MyAvatar
-return p
-end
-
-function as.AddSticker(p,r)
-if l[r]then
-return
-end
-table.insert(as.Stickers,r)
-
-local u=button({
-Parent=i,
-BackgroundColor3=as.Background,
-LayoutOrder=#as.Stickers,
-},{corner(8)})
-picture(r,UDim2.new(1,0,1,0),8,u)
-l[r]=u
 
 af.AddSignal(u.MouseButton1Click,function()
+setEditing(not x)
+end)
+
+
+local A
+
+local function closeAddDialog()
+if A then
+A:Destroy()
+A=nil
+end
+end
+
+local function openAddDialog()
+closeAddDialog()
 as:ToggleStickers(false)
 
-local v=m and m.Text or""
-if not string.match(v,"%S")then
-v=""
-elseif m then
-m.Text=""
+A=button{
+Parent=av,
+Size=UDim2.new(1,0,1,0),
+BackgroundColor3=Color3.new(0,0,0),
+BackgroundTransparency=0.4,
+ZIndex=25,
+}
+
+local B=ai("Frame",{
+Parent=A,
+AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.new(0.5,0,0.5,0),
+Size=UDim2.new(0.9,0,0,236),
+BackgroundColor3=as.OtherColor,
+Active=true,
+},{corner(14)})
+
+local function line(C,F,G,H,J)
+local L=label(B,C,F,G)
+L.AutomaticSize=Enum.AutomaticSize.None
+L.Size=UDim2.new(1,-24,0,J)
+L.Position=UDim2.new(0,12,0,H)
+return L
 end
-if as.AutoAdd then
-as:SendSticker(r,mine{Text=v})
+
+line("New sticker",16,at,8,22)
+line("1. Open a picture (Pinterest, Imgur...)\n2. Hold it and copy the image address\n3. Paste it below",12,au,34,58)
+
+local C=ai("TextBox",{
+Parent=B,
+Position=UDim2.new(0,12,0,98),
+Size=UDim2.new(1,-24,0,36),
+BackgroundColor3=as.Background,
+TextColor3=at,
+PlaceholderColor3=au,
+PlaceholderText="Paste the link here",
+Text="",
+TextSize=13,
+ClearTextOnFocus=false,
+ClipsDescendants=true,
+FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
+},{corner(10),padding(8)})
+
+local F=line("PNG or JPG only",12,au,138,30)
+
+local function action(G,H,J,L)
+local M=button({
+Parent=B,
+Position=UDim2.new(J,J==0 and 12 or 4,1,-46),
+Size=UDim2.new(0.5,-16,0,34),
+BackgroundColor3=H,
+Text=G,
+TextSize=14,
+TextColor3=at,
+},{corner(17)})
+af.AddSignal(M.MouseButton1Click,L)
 end
-af.SafeCallback(as.OnSticker,r,v)
+
+local G=false
+action("Cancel",as.Background,0,closeAddDialog)
+action("Add",Color3.fromRGB(0,168,132),0.5,function()
+if G then
+return
+end
+G=true
+F.Text="Adding..."
+local H=A
+local J,L,M=pcall(ar.OnAddSticker,(string.gsub(C.Text,"%s","")))
+G=false
+if A~=H then
+return
+end
+if J and L then
+closeAddDialog()
+as:ToggleStickers(true)
+else
+F.Text=J and tostring(M or"Could not add it")or"Could not add it"
+F.TextColor3=Color3.fromRGB(255,130,130)
+end
 end)
 end
 
-function as.RemoveSticker(p,r)
-local u=l[r]
-if u then
-u:Destroy()
-l[r]=nil
-table.remove(as.Stickers,table.find(as.Stickers,r))
+if ar.OnAddSticker then
+local B=button({
+Parent=v,
+BackgroundColor3=as.Background,
+LayoutOrder=0,
+Text="+\nAdd",
+TextSize=18,
+TextColor3=at,
+},{corner(10)})
+af.AddSignal(B.MouseButton1Click,openAddDialog)
+end
+
+local B={}
+local C
+
+function as.ToggleStickers(F,G)
+if G==nil then
+G=not p.Visible
+end
+p.Visible=G
+if not G then
+setEditing(false)
 end
 end
 
-for p,r in next,ar.Stickers or{}do
-as:AddSticker(r)
+function as.SendSticker(F,G,H)
+H=table.clone(H or{})
+H.Sticker=G
+H.Side=H.Side or"Right"
+return as:AddMessage(H)
+end
+
+
+local function mine(F)
+F.Side="Right"
+F.Sender=ar.MyName
+F.Avatar=ar.MyAvatar
+return F
+end
+
+function as.AddSticker(F,G)
+if B[G]then
+return
+end
+table.insert(as.Stickers,G)
+
+local H=button({
+Parent=v,
+BackgroundColor3=as.Background,
+LayoutOrder=#as.Stickers,
+},{corner(8)})
+picture(G,UDim2.new(1,0,1,0),8,H)
+B[G]=H
+
+local J=ai("TextLabel",{
+Parent=H,
+AnchorPoint=Vector2.new(1,0),
+Position=UDim2.new(1,0,0,0),
+Size=UDim2.new(0,20,0,20),
+BackgroundColor3=Color3.fromRGB(200,50,60),
+Text="X",
+TextSize=12,
+TextColor3=Color3.new(1,1,1),
+Visible=x,
+ZIndex=2,
+},{corner(10)})
+z[G]=J
+
+af.AddSignal(H.MouseButton1Click,function()
+if x then
+as:RemoveSticker(G)
+af.SafeCallback(ar.OnRemoveSticker,G)
+return
+end
+as:ToggleStickers(false)
+
+local L=C and C.Text or""
+if not string.match(L,"%S")then
+L=""
+elseif C then
+C.Text=""
+end
+if as.AutoAdd then
+as:SendSticker(G,mine{Text=L})
+end
+af.SafeCallback(as.OnSticker,G,L)
+end)
+end
+
+function as.RemoveSticker(F,G)
+local H=B[G]
+if H then
+H:Destroy()
+B[G]=nil
+z[G]=nil
+table.remove(as.Stickers,table.find(as.Stickers,G))
+end
+end
+
+for F,G in next,ar.Stickers or{}do
+as:AddSticker(G)
 task.wait(0.01)
 end
 
 if as.ShowInput then
-local p=ai("TextBox",{
+local F=ai("Frame",{
 Parent=av,
-Position=UDim2.new(0,8,1,-44),
-Size=UDim2.new(1,-104,0,36),
+Position=UDim2.new(0,6,1,-45),
+Size=UDim2.new(1,-58,0,40),
 BackgroundColor3=as.OtherColor,
+},{corner(20)})
+
+local G=button{
+Parent=F,
+Position=UDim2.new(0,4,0,4),
+Size=UDim2.new(0,32,0,32),
+BackgroundTransparency=1,
+Text="😊",
+TextSize=20,
+TextColor3=at,
+}
+
+local H=ai("TextBox",{
+Parent=F,
+Position=UDim2.new(0,40,0,0),
+Size=UDim2.new(1,-50,1,0),
+BackgroundTransparency=1,
 TextColor3=at,
 PlaceholderColor3=au,
-PlaceholderText=ar.Placeholder or"Escribe un mensaje",
+PlaceholderText=ar.Placeholder or"Message",
 Text="",
 TextSize=al,
 TextXAlignment="Left",
 ClearTextOnFocus=false,
 ClipsDescendants=true,
 FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
-},{corner(18),padding(8)})
+})
 
-local r=ai("TextButton",{
+local J=button({
 Parent=av,
-Position=UDim2.new(1,-44,1,-44),
-Size=UDim2.new(0,36,0,36),
+Position=UDim2.new(1,-46,1,-45),
+Size=UDim2.new(0,40,0,40),
 BackgroundColor3=Color3.fromRGB(0,168,132),
-Text=">",
+Text="➤",
 TextSize=18,
 TextColor3=at,
-},{corner(18)})
+},{corner(20)})
 
-m=p
+C=H
 
-local u=button({
-Parent=av,
-Position=UDim2.new(1,-88,1,-44),
-Size=UDim2.new(0,36,0,36),
-BackgroundColor3=as.OtherColor,
-Text="😊",
-TextSize=18,
-TextColor3=at,
-},{corner(18)})
-
-af.AddSignal(u.MouseButton1Click,function()
+af.AddSignal(G.MouseButton1Click,function()
 as:ToggleStickers()
 end)
 
+
+af.AddSignal(H.Focused,function()
+as:ToggleStickers(false)
+end)
+
 local function send()
-local v=p.Text
-if not string.match(v,"%S")then
+local L=H.Text
+if not string.match(L,"%S")then
 return
 end
-p.Text=""
+H.Text=""
 if as.AutoAdd then
-as:AddMessage(mine{Text=v})
+as:AddMessage(mine{Text=L})
 end
-af.SafeCallback(as.Callback,v)
+af.SafeCallback(as.Callback,L)
 end
 
-af.AddSignal(r.MouseButton1Click,send)
-af.AddSignal(p.FocusLost,function(v)
-if v then
+af.AddSignal(J.MouseButton1Click,send)
+af.AddSignal(H.FocusLost,function(L)
+if L then
 send()
 end
 end)
