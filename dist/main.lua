@@ -35759,6 +35759,7 @@ BackgroundTransparency=1,
 Size=UDim2.new(1,0,0,0),
 AutomaticSize="Y",
 TextWrapped=true,
+RichText=false,
 Text=aq,
 TextSize=ar,
 TextColor3=as,
@@ -35971,7 +35972,11 @@ local b=0
 for d,f in next,string.split(aA.Text,"\n")do
 b=math.max(b,textWidth(f,al))
 end
-b=math.max(b,textWidth(aA.Sender or"",13),60)
+local d=textWidth(aA.Sender or"",13)
+if aA.Tag then
+d=d+textWidth(aA.Tag.Text,13)+14
+end
+b=math.max(b,d,60)
 b=math.max(b,aA.Sticker and ao or 0)
 aB=math.min(aB,b+am*2+12)
 end
@@ -36132,6 +36137,7 @@ Sender=d.Sender,
 IsSystem=f=="System",
 Avatar=d.Avatar,
 Sticker=d.Sticker,
+Tag=d.Tag,
 }
 h.StickerOnly=h.Sticker~=nil and h.Text==""
 
@@ -36168,7 +36174,39 @@ or(f=="Right"and as.MyColor or as.OtherColor),
 },{corner(10),padding(am),list(4)})
 
 if d.Sender then
+if d.Tag then
+local m=ai("Frame",{
+Parent=h.Bubble,
+Size=UDim2.new(1,0,0,0),
+AutomaticSize="Y",
+BackgroundTransparency=1,
+LayoutOrder=1,
+},{
+ai("UIListLayout",{
+FillDirection="Horizontal",
+Padding=UDim.new(0,6),
+SortOrder=Enum.SortOrder.LayoutOrder,
+}),
+})
+
+local function inline(p,r,u)
+local v=label(m,p,13,r)
+v.TextWrapped=false
+v.AutomaticSize=Enum.AutomaticSize.XY
+v.Size=UDim2.new(0,0,0,0)
+v.LayoutOrder=u
+return v
+end
+
+inline(d.Sender,Color3.fromRGB(83,189,235),1)
+
+local p=d.Tag.Color or Color3.fromRGB(255,215,0)
+local r=inline(d.Tag.Text,p,2)
+r.FontFace=Font.new(af.Font,Enum.FontWeight.Bold)
+ai("UIStroke",{Parent=r,Color=p,Thickness=1.5,Transparency=0.6})
+else
 label(h.Bubble,d.Sender,13,Color3.fromRGB(83,189,235)).LayoutOrder=1
+end
 end
 
 if h.Sticker then
