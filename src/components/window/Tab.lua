@@ -28,6 +28,126 @@ local TabModule = {
 	OnChangeFunc = function(v) end,
 }
 
+-- Boton flotante (Tab:FloatingButton)
+local function toColor(c)
+	if typeof(c) == "Color3" then return c end
+	if type(c) == "table" then return Color3.fromRGB(c[1], c[2], c[3]) end
+	return Color3.fromRGB(45, 45, 50)
+end
+
+local function getParent()
+	if gethui then return gethui() end
+	return Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local function FloatingButton(_, cfg)
+	cfg = cfg or {}
+	local guiName = "WindUIFloat_" .. tostring(cfg.Id or cfg.Name or "Button")
+	local parent = getParent()
+
+	local old = parent:FindFirstChild(guiName)
+	if old then old:Destroy() end
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = guiName
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 999
+	gui.Parent = parent
+
+	local btn = Instance.new("TextButton")
+	btn.AnchorPoint = Vector2.new(0.5, 0.5)
+	btn.Position = UDim2.fromScale(cfg.X or 0.9, cfg.Y or 0.2)
+	btn.Size = UDim2.fromOffset(cfg.Width or 56, cfg.Height or 56)
+	btn.BackgroundColor3 = toColor(cfg.CustomColor)
+	btn.Text = cfg.Name or ""
+	btn.TextColor3 = Color3.new(1, 1, 1)
+	btn.TextSize = cfg.TextSize or 22
+	btn.Font = Enum.Font.GothamBold
+	btn.Parent = gui
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, cfg.CornerRadius or 12)
+	corner.Parent = btn
+
+	local active, startInput, startPos, moved
+	local connections = {}
+
+	table.insert(connections, btn.InputBegan:Connect(function(input)
+		local t = input.UserInputType
+		if active or (t ~= Enum.UserInputType.MouseButton1 and t ~= Enum.UserInputType.Touch) then
+			return
+		end
+		active, startInput, startPos, moved = input, input.Position, btn.Position, false
+	end))
+
+	table.insert(connections, UserInputService.InputChanged:Connect(function(input)
+		if not active then return end
+		local isMouse = active.UserInputType == Enum.UserInputType.MouseButton1
+			and input.UserInputType == Enum.UserInputType.MouseMovement
+		if input ~= active and not isMouse then return end
+
+		local delta = input.Position - startInput
+		if delta.Magnitude > 8 then moved = true end
+
+		if moved and cfg.Draggable then
+			local screen = gui.AbsoluteSize
+			btn.Position = UDim2.fromScale(
+				math.clamp(startPos.X.Scale + delta.X / screen.X, 0, 1),
+				math.clamp(startPos.Y.Scale + delta.Y / screen.Y, 0, 1)
+			)
+		end
+	end))
+
+	table.insert(connections, UserInputService.InputEnded:Connect(function(input)
+		if not active then return end
+		local isMouse = active.UserInputType == Enum.UserInputType.MouseButton1
+			and input.UserInputType == Enum.UserInputType.MouseButton1
+		if input ~= active and not isMouse then return end
+
+		active = nil
+		if not moved and cfg.Callback then
+			task.spawn(cfg.Callback)
+		end
+	end))
+
+	gui.Destroying:Connect(function()
+		for _, c in ipairs(connections) do
+			c:Disconnect()
+		end
+	end)
+
+	return {
+		Show = function(self)
+			gui.Enabled = true
+			return self
+		end,
+		Hide = function(self)
+			gui.Enabled = false
+			active = nil
+			return self
+		end,
+		SetColor = function(self, c) -- color del texto
+			btn.TextColor3 = toColor(c)
+			return self
+		end,
+		SetBackgroundColor = function(self, c) -- color del fondo
+			btn.BackgroundColor3 = toColor(c)
+			return self
+		end,
+		SetText = function(self, text)
+			btn.Text = text
+			return self
+		end,
+		SetVisible = function(self, v)
+			if v then self:Show() else self:Hide() end
+			return self
+		end,
+		Destroy = function()
+			gui:Destroy()
+		end,
+	}
+end
+
 function TabModule.Init(WindowTable, WindUITable, ToolTipParent, TabHighlight)
 	Window = WindowTable
 	WindUI = WindUITable
@@ -573,6 +693,8 @@ function TabModule.New(Config, UIScale)
 			CreationConn:Disconnect()
 		end)
 	end)
+
+	Tab.FloatingButton = FloatingButton
 
 	return Tab
 end
