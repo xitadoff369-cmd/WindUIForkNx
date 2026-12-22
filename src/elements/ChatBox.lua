@@ -350,9 +350,25 @@ function Element:New(Config)
 			return item
 		end
 
+		-- action.Section agrupa las opciones; action.Color cambia el color del botón
+		local sections, order = {}, {}
 		for _, action in next, Chat.MessageActions do
 			if not action.Visible or action.Visible(msg) then
-				option(action.Title, Chat.Background, Options, function()
+				local name = action.Section or ""
+				if not sections[name] then
+					sections[name] = {}
+					table.insert(order, name)
+				end
+				table.insert(sections[name], action)
+			end
+		end
+
+		for _, name in next, order do
+			if name ~= "" then
+				label(Options, "— " .. name .. " —", 12, gray, Enum.TextXAlignment.Center)
+			end
+			for _, action in next, sections[name] do
+				option(action.Title, action.Color or Chat.Background, Options, function()
 					closeMenu()
 					Creator.SafeCallback(action.Callback, msg)
 				end)
