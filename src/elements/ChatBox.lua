@@ -7,6 +7,8 @@ local Element = {}
 
 local TEXT_SIZE = 15
 local PAD = 10
+local AVATAR = 32
+local STICKER = 120
 
 local function corner(radius)
 	return New("UICorner", { CornerRadius = UDim.new(0, radius) })
@@ -47,6 +49,14 @@ local function textWidth(text, size)
 	return TextService:GetTextSize(text, size, Enum.Font.Gotham, Vector2.new(10000, 10000)).X
 end
 
+local function button(props, children)
+	props.AutoButtonColor = false
+	props.BorderSizePixel = 0
+	props.Text = props.Text or ""
+	props.FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold)
+	return New("TextButton", props, children)
+end
+
 function Element:New(Config)
 	local Chat = {
 		__type = "ChatBox",
@@ -61,6 +71,10 @@ function Element:New(Config)
 		Callback = Config.Callback or function() end,
 		Elements = {},
 		Messages = {},
+		Stickers = {},
+		MessageActions = {},
+		MenuTitle = Config.MenuTitle or "Opciones del mensaje",
+		OnSticker = Config.OnSticker or function() end,
 	}
 
 	local white = Color3.fromRGB(233, 237, 239)
@@ -73,16 +87,36 @@ function Element:New(Config)
 		ClipsDescendants = true,
 	}, { corner(14) })
 
-	local top = Chat.Title and 34 or 0
+	-- Imagen desde rbxassetid, rbxthumb, URL http o UserId (número)
+	local function picture(source, size, radius, parent)
+		if type(source) == "number" then
+			source = "rbxthumb://type=AvatarHeadShot&id=" .. source .. "&w=150&h=150"
+		end
+		local frame = Creator.Image(source, source, radius, Config.Window.Folder, "Chat", false)
+		if frame then
+			frame.Size = size
+			frame.Parent = parent
+		end
+		return frame
+	end
+
+	local function copy(value)
+		local fn = setclipboard or toclipboard
+		local ok = fn and pcall(fn, value)
+		Config.WindUI:Notify({
+			Title = ok and "Copiado" or "No se pudo copiar",
+			Content = ok and "Copiado al portapapeles" or "Tu ejecutor no soporta el portapapeles",
+			Duration = 2,
+		})
+	end
+
+	local top = 38
 	local bottom = Chat.ShowInput and 50 or 0
 
-	local TitleLabel
-	if Chat.Title then
-		TitleLabel = label(Main, Chat.Title, 16, white)
-		TitleLabel.AutomaticSize = Enum.AutomaticSize.None
-		TitleLabel.Size = UDim2.new(1, -24, 0, top)
-		TitleLabel.Position = UDim2.new(0, 12, 0, 0)
-	end
+	local TitleLabel = label(Main, Chat.Title or "Chat", 16, white)
+	TitleLabel.AutomaticSize = Enum.AutomaticSize.None
+	TitleLabel.Size = UDim2.new(1, -56, 0, top)
+	TitleLabel.Position = UDim2.new(0, 12, 0, 0)
 
 	local Scroll = New("ScrollingFrame", {
 		Parent = Main,
@@ -113,23 +147,140 @@ function Element:New(Config)
 
 	local function maxWidth()
 		local width = Scroll.AbsoluteSize.X / (Config.UIScale or 1)
-		return width > 0 and math.floor(width * 0.85) or 300
+		return width > 0 and math.floor(width * 0.85) - AVATAR or 260
 	end
 
 	local function resize(msg)
 		local width = maxWidth()
+		if msg.StickerOnly and #msg.Elements == 0 then
+			msg.Bubble.Size = UDim2.new(0, STICKER + PAD * 2, 0, 0)
+			return
+		end
 		if not msg.IsSystem and #msg.Elements == 0 then
 			local needed = 0
 			for _, line in next, string.split(msg.Text, "\n") do
 				needed = math.max(needed, textWidth(line, TEXT_SIZE))
 			end
 			needed = math.max(needed, textWidth(msg.Sender or "", 13), 60)
+			needed = math.max(needed, msg.Sticker and STICKER or 0)
 			width = math.min(width, needed + PAD * 2 + 12)
 		end
 		msg.Bubble.Size = UDim2.new(0, width, 0, 0)
 	end
 
+	local Menu, menuTarget
+
+	local function closeMenu()
+		menuTarget = nil
+		if Menu then
+			Menu:Destroy()
+			Menu = nil
+		end
+	end
+
+	-- action: { Title, Callback = function(msg) end, Visible = function(msg) return true end }
+	function Chat:AddMessageAction(action)
+		table.insert(Chat.MessageActions, action)
+		return action
+	end
+
+	function Chat:RemoveMessageAction(title)
+		for i = #Chat.MessageActions, 1, -1 do
+			if Chat.MessageActions[i].Title == title then
+				table.remove(Chat.MessageActions, i)
+			end
+		end
+	end
+
+	Chat:AddMessageAction({
+		Title = "Copiar texto",
+		Visible = function(msg)
+			return msg.Text ~= ""
+		end,
+		Callback = function(msg)
+			copy(msg.Text)
+		end,
+	})
+
+	Chat:AddMessageAction({
+		Title = "Copiar URL del sticker",
+		Visible = function(msg)
+			return msg.Sticker ~= nil
+		end,
+		Callback = function(msg)
+			copy(tostring(msg.Sticker))
+		end,
+	})
+
+	local function openMenu(msg)
+		closeMenu()
+		menuTarget = msg
+
+		Menu = button({
+			Parent = Main,
+			Size = UDim2.new(1, 0, 1, 0),
+			BackgroundColor3 = Color3.new(0, 0, 0),
+			BackgroundTransparency = 0.45,
+			ZIndex = 20,
+		})
+
+		local Card = New("Frame", {
+			Parent = Menu,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			Size = UDim2.new(0.8, 0, 0.85, 0),
+			BackgroundColor3 = Chat.OtherColor,
+			Active = true,
+		}, { corner(12) })
+
+		local Title = label(Card, Chat.MenuTitle, 15, white, Enum.TextXAlignment.Center)
+		Title.AutomaticSize = Enum.AutomaticSize.None
+		Title.Size = UDim2.new(1, 0, 0, 36)
+
+		local Options = New("ScrollingFrame", {
+			Parent = Card,
+			Position = UDim2.new(0, 0, 0, 36),
+			Size = UDim2.new(1, 0, 1, -80),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ScrollBarThickness = 3,
+			CanvasSize = UDim2.new(),
+			AutomaticCanvasSize = "Y",
+			ScrollingDirection = "Y",
+		}, { list(4), padding(6) })
+
+		local function option(text, color, parent, onClick)
+			local item = button({
+				Parent = parent,
+				Size = UDim2.new(1, 0, 0, 34),
+				BackgroundColor3 = color,
+				Text = text,
+				TextSize = 14,
+				TextColor3 = white,
+			}, { corner(8) })
+			Creator.AddSignal(item.MouseButton1Click, onClick)
+			return item
+		end
+
+		for _, action in next, Chat.MessageActions do
+			if not action.Visible or action.Visible(msg) then
+				option(action.Title, Chat.Background, Options, function()
+					closeMenu()
+					Creator.SafeCallback(action.Callback, msg)
+				end)
+			end
+		end
+
+		local Close = option("Cerrar", Color3.fromRGB(120, 35, 35), Card, closeMenu)
+		Close.AnchorPoint = Vector2.new(0.5, 1)
+		Close.Position = UDim2.new(0.5, 0, 1, -6)
+		Close.Size = UDim2.new(1, -12, 0, 34)
+	end
+
 	local function remove(msg)
+		if menuTarget == msg then
+			closeMenu()
+		end
 		local index = table.find(Chat.Messages, msg)
 		if index then
 			table.remove(Chat.Messages, index)
@@ -137,7 +288,7 @@ function Element:New(Config)
 		msg.Row:Destroy()
 	end
 
-	-- data: { Text, Sender, Side = "Left" | "Right" | "System", Color, TextColor, Time }
+	-- data: { Text, Sender, Avatar, Sticker, Side = "Left" | "Right" | "System", Color, TextColor, Time }
 	function Chat:AddMessage(data)
 		if type(data) == "string" then
 			data = { Text = data }
@@ -153,7 +304,10 @@ function Element:New(Config)
 			Text = tostring(data.Text or ""),
 			Sender = data.Sender,
 			IsSystem = side == "System",
+			Avatar = data.Avatar,
+			Sticker = data.Sticker,
 		}
+		msg.StickerOnly = msg.Sticker ~= nil and msg.Text == ""
 
 		msg.Row = New("Frame", {
 			Parent = Scroll,
@@ -164,17 +318,41 @@ function Element:New(Config)
 
 		local x = side == "Right" and 1 or (side == "System" and 0.5 or 0)
 
-		msg.Bubble = New("Frame", {
+		local offset = 0
+		if msg.Avatar and not msg.IsSystem then
+			offset = side == "Right" and -(AVATAR + 6) or AVATAR + 6
+			local holder = New("Frame", {
+				Parent = msg.Row,
+				AnchorPoint = Vector2.new(x, 0),
+				Position = UDim2.new(x, 0, 0, 0),
+				Size = UDim2.new(0, AVATAR, 0, AVATAR),
+				BackgroundTransparency = 1,
+			})
+			picture(msg.Avatar, UDim2.new(1, 0, 1, 0), AVATAR / 2, holder)
+		end
+
+		msg.Bubble = button({
 			Parent = msg.Row,
 			AnchorPoint = Vector2.new(x, 0),
-			Position = UDim2.new(x, 0, 0, 0),
+			Position = UDim2.new(x, offset, 0, 0),
 			AutomaticSize = "Y",
+			BackgroundTransparency = msg.StickerOnly and 1 or 0,
 			BackgroundColor3 = data.Color
 				or (side == "Right" and Chat.MyColor or Chat.OtherColor),
 		}, { corner(10), padding(PAD), list(4) })
 
 		if data.Sender then
-			label(msg.Bubble, data.Sender, 13, Color3.fromRGB(83, 189, 235))
+			label(msg.Bubble, data.Sender, 13, Color3.fromRGB(83, 189, 235)).LayoutOrder = 1
+		end
+
+		if msg.Sticker then
+			local holder = New("Frame", {
+				Parent = msg.Bubble,
+				Size = UDim2.new(0, STICKER, 0, STICKER),
+				BackgroundTransparency = 1,
+				LayoutOrder = 2,
+			})
+			picture(msg.Sticker, UDim2.new(1, 0, 1, 0), 8, holder)
 		end
 
 		local Body = label(
@@ -184,6 +362,7 @@ function Element:New(Config)
 			data.TextColor or white,
 			msg.IsSystem and Enum.TextXAlignment.Center or nil
 		)
+		Body.LayoutOrder = 3
 		Body.Visible = msg.Text ~= ""
 
 		local Holder = New("Frame", {
@@ -192,10 +371,17 @@ function Element:New(Config)
 			AutomaticSize = "Y",
 			BackgroundTransparency = 1,
 			Visible = false,
+			LayoutOrder = 4,
 		}, { list(Config.Tab and Config.Tab.Gap or 4) })
 
 		if not msg.IsSystem and data.Time ~= false then
-			label(msg.Bubble, data.Time or os.date("%H:%M"), 11, gray, Enum.TextXAlignment.Right)
+			label(msg.Bubble, data.Time or os.date("%H:%M"), 11, gray, Enum.TextXAlignment.Right).LayoutOrder = 5
+		end
+
+		if not msg.IsSystem then
+			Creator.AddSignal(msg.Bubble.MouseButton1Click, function()
+				openMenu(msg)
+			end)
 		end
 
 		-- Permite msg:Button{}, msg:Toggle{}, msg:Code{}, etc.
@@ -208,6 +394,7 @@ function Element:New(Config)
 			function()
 				local stick = atBottom()
 				Holder.Visible = true
+				msg.Bubble.BackgroundTransparency = 0
 				resize(msg)
 				if stick then
 					Chat:ScrollToBottom()
@@ -260,6 +447,7 @@ function Element:New(Config)
 	end
 
 	function Chat:Clear()
+		closeMenu()
 		local old = Chat.Messages
 		Chat.Messages = {}
 		for _, msg in next, old do
@@ -285,11 +473,153 @@ function Element:New(Config)
 		end
 	end)
 
+	-- Panel de configuración: Chat.Settings:Toggle{}, Chat.Settings:Button{}, etc.
+	local SettingsPanel = button({
+		Parent = Main,
+		Position = UDim2.new(0, 0, 0, top),
+		Size = UDim2.new(1, 0, 1, -top),
+		BackgroundColor3 = Chat.Background,
+		Visible = false,
+		ZIndex = 10,
+	})
+
+	local SettingsList = New("ScrollingFrame", {
+		Parent = SettingsPanel,
+		Size = UDim2.new(1, 0, 1, 0),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 3,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = "Y",
+		ScrollingDirection = "Y",
+	}, { list(Config.Tab and Config.Tab.Gap or 6), padding(8) })
+
+	Chat.Settings = { __type = "ChatSettings", Elements = {} }
+	Config.ElementsModule.Load(
+		Chat.Settings,
+		SettingsList,
+		Config.ElementsModule.Elements,
+		Config.Window,
+		Config.WindUI,
+		nil,
+		Config.ElementsModule,
+		Config.UIScale,
+		Config.Tab
+	)
+
+	local Gear = button({
+		Parent = Main,
+		Position = UDim2.new(1, -38, 0, 3),
+		Size = UDim2.new(0, 32, 0, 32),
+		BackgroundTransparency = 1,
+		Text = "⚙️",
+		TextSize = 18,
+		TextColor3 = white,
+	})
+
+	function Chat:ToggleSettings(state)
+		if state == nil then
+			state = not SettingsPanel.Visible
+		end
+		SettingsPanel.Visible = state
+		Gear.Text = state and "X" or "⚙️"
+	end
+
+	Creator.AddSignal(Gear.MouseButton1Click, function()
+		Chat:ToggleSettings()
+	end)
+
+	-- Panel de stickers
+	local StickerPanel = New("ScrollingFrame", {
+		Parent = Main,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 8, 1, -bottom),
+		Size = UDim2.new(1, -16, 0, 150),
+		BackgroundColor3 = Chat.OtherColor,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 3,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = "Y",
+		ScrollingDirection = "Y",
+		Active = true,
+		Visible = false,
+		ZIndex = 5,
+	}, {
+		corner(10),
+		padding(8),
+		New("UIGridLayout", {
+			CellSize = UDim2.new(0, 64, 0, 64),
+			CellPadding = UDim2.new(0, 6, 0, 6),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+	})
+
+	local stickerButtons = {}
+
+	function Chat:ToggleStickers(state)
+		if state == nil then
+			state = not StickerPanel.Visible
+		end
+		StickerPanel.Visible = state
+	end
+
+	function Chat:SendSticker(source, data)
+		data = table.clone(data or {})
+		data.Sticker = source
+		data.Side = data.Side or "Right"
+		return Chat:AddMessage(data)
+	end
+
+	-- Datos que acompañan a los mensajes que escribes tú
+	local function mine(data)
+		data.Side = "Right"
+		data.Sender = Config.MyName
+		data.Avatar = Config.MyAvatar
+		return data
+	end
+
+	function Chat:AddSticker(source)
+		if stickerButtons[source] then
+			return
+		end
+		table.insert(Chat.Stickers, source)
+
+		local cell = button({
+			Parent = StickerPanel,
+			BackgroundColor3 = Chat.Background,
+			LayoutOrder = #Chat.Stickers,
+		}, { corner(8) })
+		picture(source, UDim2.new(1, 0, 1, 0), 8, cell)
+		stickerButtons[source] = cell
+
+		Creator.AddSignal(cell.MouseButton1Click, function()
+			Chat:ToggleStickers(false)
+			if Chat.AutoAdd then
+				Chat:SendSticker(source, mine({}))
+			end
+			Creator.SafeCallback(Chat.OnSticker, source)
+		end)
+	end
+
+	function Chat:RemoveSticker(source)
+		local cell = stickerButtons[source]
+		if cell then
+			cell:Destroy()
+			stickerButtons[source] = nil
+			table.remove(Chat.Stickers, table.find(Chat.Stickers, source))
+		end
+	end
+
+	for _, source in next, Config.Stickers or {} do
+		Chat:AddSticker(source)
+		task.wait(0.01)
+	end
+
 	if Chat.ShowInput then
 		local Box = New("TextBox", {
 			Parent = Main,
 			Position = UDim2.new(0, 8, 1, -44),
-			Size = UDim2.new(1, -60, 0, 36),
+			Size = UDim2.new(1, -104, 0, 36),
 			BackgroundColor3 = Chat.OtherColor,
 			TextColor3 = white,
 			PlaceholderColor3 = gray,
@@ -312,6 +642,20 @@ function Element:New(Config)
 			TextColor3 = white,
 		}, { corner(18) })
 
+		local StickerButton = button({
+			Parent = Main,
+			Position = UDim2.new(1, -88, 1, -44),
+			Size = UDim2.new(0, 36, 0, 36),
+			BackgroundColor3 = Chat.OtherColor,
+			Text = "😊",
+			TextSize = 18,
+			TextColor3 = white,
+		}, { corner(18) })
+
+		Creator.AddSignal(StickerButton.MouseButton1Click, function()
+			Chat:ToggleStickers()
+		end)
+
 		local function send()
 			local text = Box.Text
 			if not string.match(text, "%S") then
@@ -319,7 +663,7 @@ function Element:New(Config)
 			end
 			Box.Text = ""
 			if Chat.AutoAdd then
-				Chat:AddMessage({ Text = text, Side = "Right" })
+				Chat:AddMessage(mine({ Text = text }))
 			end
 			Creator.SafeCallback(Chat.Callback, text)
 		end
