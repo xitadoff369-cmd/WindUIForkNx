@@ -36072,19 +36072,35 @@ af.AddSignal(p.MouseButton1Click,m)
 return p
 end
 
-for h,i in next,as.MessageActions do
-if not i.Visible or i.Visible(b)then
-option(i.Title,as.Background,g,function()
+
+local h,i={},{}
+for l,m in next,as.MessageActions do
+if not m.Visible or m.Visible(b)then
+local p=m.Section or""
+if not h[p]then
+h[p]={}
+table.insert(i,p)
+end
+table.insert(h[p],m)
+end
+end
+
+for l,m in next,i do
+if m~=""then
+label(g,"— "..m.." —",12,au,Enum.TextXAlignment.Center)
+end
+for p,r in next,h[m]do
+option(r.Title,r.Color or as.Background,g,function()
 closeMenu()
-af.SafeCallback(i.Callback,b)
+af.SafeCallback(r.Callback,b)
 end)
 end
 end
 
-local h=option("Cerrar",Color3.fromRGB(120,35,35),d,closeMenu)
-h.AnchorPoint=Vector2.new(0.5,1)
-h.Position=UDim2.new(0.5,0,1,-6)
-h.Size=UDim2.new(1,-12,0,34)
+local l=option("Cerrar",Color3.fromRGB(120,35,35),d,closeMenu)
+l.AnchorPoint=Vector2.new(0.5,1)
+l.Position=UDim2.new(0.5,0,1,-6)
+l.Size=UDim2.new(1,-12,0,34)
 end
 
 local function remove(b)
