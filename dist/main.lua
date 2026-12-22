@@ -35796,7 +35796,7 @@ return ap[aq]
 end
 
 local ar=getcustomasset or getsynasset
-local as=af.Request
+local as=request or http_request or(syn and syn.request)or af.Request
 if not(ar and writefile and as)then
 return nil,"tu ejecutor no soporta imagenes web"
 end
@@ -35844,6 +35844,7 @@ end
 function ak.New(aq,ar)
 local as={
 __type="ChatBox",
+Version=4,
 Title=ar.Title,
 Height=ar.Height or 320,
 MaxMessages=ar.MaxMessages or 100,
@@ -35884,15 +35885,18 @@ BackgroundTransparency=1,
 ScaleType="Fit",
 },{corner(ay)})
 
+local aB=label(aA,"Cargando...",11,at,Enum.TextXAlignment.Center)
+aB.AutomaticSize=Enum.AutomaticSize.None
+aB.Size=UDim2.new(1,0,1,0)
+
 task.spawn(function()
-local aB,b=loadWebImage(aw)
-if aB then
-aA.Image=aB
+local b,d=loadWebImage(aw)
+if b then
+aA.Image=b
+aB:Destroy()
 else
-warn("[ ChatBox ] "..b.." -> "..aw)
-local d=label(aA,b,11,at,Enum.TextXAlignment.Center)
-d.AutomaticSize=Enum.AutomaticSize.None
-d.Size=UDim2.new(1,0,1,0)
+warn("[ ChatBox ] "..d.." -> "..aw)
+aB.Text=d
 end
 end)
 return aA
