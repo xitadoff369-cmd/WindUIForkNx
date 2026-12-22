@@ -19,6 +19,7 @@ return {
 		VStack = require("./VStack"),
 		Viewport = require("./Viewport"),
 		--Video       = require("./Video"),
+		ChatBox = require("./ChatBox"),
 	},
 	Load = function(tbl, Container, Elements, Window, WindUI, OnElementCreateFunction, ElementsModule, UIScale, Tab)
 		for name, module in next, Elements do
