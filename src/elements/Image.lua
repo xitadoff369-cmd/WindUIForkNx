@@ -30,39 +30,32 @@ function Element:New(Config)
         "Image",
         false
     )
-    if MainImage and MainImage.Parent then
+    if MainImage then
         MainImage.Parent = Config.Parent
         MainImage.Size = UDim2.new(1,0,0,0)
         MainImage.BackgroundTransparency = 1
-        
-        -- local MainImage = New("ImageLabel", {
-        --     Parent = Config.Parent,
-        --     Size = UDim2.new(1, 0, 0, 0),
-        --     Image = ,
-        --     BackgroundTransparency = 1,
-        -- }, {
-        --     New("UICorner", {
-        --         CornerRadius = UDim.new(0,ImageModule.Radius)
-        --     })
-        -- })
-        
-        local aspectRatio = ParseAspectRatio(ImageModule.AspectRatio)
-        local aspectRatioConstraint = nil
-        
-        if aspectRatio then
-            aspectRatioConstraint = New("UIAspectRatioConstraint", {
-                Parent = MainImage,
-                AspectRatio = aspectRatio,
-                AspectType = "ScaleWithParentSize",
-                DominantAxis = "Width"
-            })
+
+        ImageModule.ElementFrame = MainImage
+
+        -- La altura se calcula a partir del ancho, así funciona en contenedores automáticos
+        local aspectRatio = ParseAspectRatio(ImageModule.AspectRatio) or 16 / 9
+
+        local function UpdateHeight()
+            local width = MainImage.AbsoluteSize.X / (Config.UIScale or 1)
+            local height = math.floor(width / aspectRatio)
+            if width > 0 and MainImage.Size.Y.Offset ~= height then
+                MainImage.Size = UDim2.new(MainImage.Size.X.Scale, MainImage.Size.X.Offset, 0, height)
+            end
         end
-        
+
+        Creator.AddSignal(MainImage:GetPropertyChangedSignal("AbsoluteSize"), UpdateHeight)
+        UpdateHeight()
+
         function ImageModule:Destroy()
             MainImage:Destroy()
         end
     end
-    
+
     return ImageModule.__type, ImageModule
 end
 
