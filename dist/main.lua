@@ -35148,8 +35148,8 @@ return"Space",{__type="Space",ElementFrame=am}
 end
 
 return ai end function a.aa()
-local aa=a.load'j'
-local af=aa.New
+local aa=a.load'j'local af=
+aa.New
 
 local ai={}
 
@@ -35180,35 +35180,28 @@ al.Window.Folder,
 "Image",
 false
 )
-if an and an.Parent then
+if an then
 an.Parent=al.Parent
 an.Size=UDim2.new(1,0,0,0)
 an.BackgroundTransparency=1
 
+am.ElementFrame=an
 
 
+local ao=ParseAspectRatio(am.AspectRatio)or 1.7777777777777777
 
-
-
-
-
-
-
-
-
-local ao=ParseAspectRatio(am.AspectRatio)
-local ap
-
-if ao then
-ap=af("UIAspectRatioConstraint",{
-Parent=an,
-AspectRatio=ao,
-AspectType="ScaleWithParentSize",
-DominantAxis="Width"
-})
+local function UpdateHeight()
+local ap=an.AbsoluteSize.X/(al.UIScale or 1)
+local aq=math.floor(ap/ao)
+if ap>0 and an.Size.Y.Offset~=aq then
+an.Size=UDim2.new(an.Size.X.Scale,an.Size.X.Offset,0,aq)
+end
 end
 
-function am.Destroy(aq)
+aa.AddSignal(an:GetPropertyChangedSignal"AbsoluteSize",UpdateHeight)
+UpdateHeight()
+
+function am.Destroy(ap)
 an:Destroy()
 end
 end
@@ -35217,6 +35210,7 @@ return am.__type,am
 end
 
 return ai end function a.ab()
+
 local aa=a.load'j'
 local af=aa.New
 
