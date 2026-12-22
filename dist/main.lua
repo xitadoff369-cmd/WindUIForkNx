@@ -35929,6 +35929,36 @@ ay.AutomaticSize=Enum.AutomaticSize.None
 ay.Size=UDim2.new(1,-56,0,aw)
 ay.Position=UDim2.new(0,12,0,0)
 
+
+if ar.HeaderSwitch then
+local az=ar.HeaderSwitch.Value~=false
+ay.Size=UDim2.new(1,-134,0,aw)
+
+local aA=button({
+Parent=av,
+Position=UDim2.new(1,-122,0,9),
+Size=UDim2.new(0,40,0,20),
+},{corner(10)})
+
+local aB=ai("Frame",{
+Parent=aA,
+Size=UDim2.new(0,16,0,16),
+BackgroundColor3=Color3.new(1,1,1),
+},{corner(8)})
+
+local function paint()
+aA.BackgroundColor3=az and Color3.fromRGB(40,170,100)or Color3.fromRGB(90,95,110)
+aB.Position=az and UDim2.new(1,-18,0,2)or UDim2.new(0,2,0,2)
+end
+paint()
+
+af.AddSignal(aA.MouseButton1Click,function()
+az=not az
+paint()
+af.SafeCallback(ar.HeaderSwitch.Callback,az)
+end)
+end
+
 local az=ai("ScrollingFrame",{
 Parent=av,
 Position=UDim2.new(0,0,0,aw),
@@ -36439,12 +36469,19 @@ h.AnchorPoint=Vector2.new(0.5,0.5)
 h.Position=UDim2.new(0.5,0,0.45,0)
 h.Size=UDim2.new(1,-40,0,0)
 
+local i=h.Text
+
+
+function as.SetEmptyText(l,m)
+h.Text=m or i
+end
+
 local function updateDown()
-local i=#as.Messages>0 and not atBottom()
-if not i then
+local l=#as.Messages>0 and not atBottom()
+if not l then
 f=0
 end
-g.Visible=i
+g.Visible=l
 g.Text=f>0 and("↓ "..math.min(f,99))or"↓"
 h.Visible=#as.Messages==0
 end
@@ -36456,7 +36493,7 @@ af.AddSignal(g.MouseButton1Click,function()
 as:ScrollToBottom()
 end)
 
-function as.CountUnread(i)
+function as.CountUnread(l)
 if g.Visible then
 f=f+1
 updateDown()
@@ -36464,13 +36501,13 @@ end
 end
 
 af.AddSignal(az:GetPropertyChangedSignal"AbsoluteSize",function()
-for i,l in next,as.Messages do
-resize(l)
+for l,m in next,as.Messages do
+resize(m)
 end
 end)
 
 
-local i=button{
+local l=button{
 Parent=av,
 Position=UDim2.new(0,0,0,aw),
 Size=UDim2.new(1,0,1,-aw),
@@ -36479,8 +36516,8 @@ Visible=false,
 ZIndex=10,
 }
 
-local l=ai("ScrollingFrame",{
-Parent=i,
+local m=ai("ScrollingFrame",{
+Parent=l,
 Size=UDim2.new(1,0,1,0),
 BackgroundTransparency=1,
 BorderSizePixel=0,
@@ -36493,7 +36530,7 @@ ScrollingDirection="Y",
 as.Settings={__type="ChatSettings",Elements={}}
 ar.ElementsModule.Load(
 as.Settings,
-l,
+m,
 ar.ElementsModule.Elements,
 ar.Window,
 ar.WindUI,
@@ -36503,7 +36540,7 @@ ar.UIScale,
 ar.Tab
 )
 
-local m=button{
+local p=button{
 Parent=av,
 Position=UDim2.new(1,-38,0,3),
 Size=UDim2.new(0,32,0,32),
@@ -36513,20 +36550,20 @@ TextSize=18,
 TextColor3=at,
 }
 
-function as.ToggleSettings(p,r)
-if r==nil then
-r=not i.Visible
+function as.ToggleSettings(r,u)
+if u==nil then
+u=not l.Visible
 end
-i.Visible=r
-m.Text=r and"X"or"⚙️"
+l.Visible=u
+p.Text=u and"X"or"⚙️"
 end
 
-af.AddSignal(m.MouseButton1Click,function()
+af.AddSignal(p.MouseButton1Click,function()
 as:ToggleSettings()
 end)
 
 
-local p=ai("Frame",{
+local r=ai("Frame",{
 Parent=av,
 AnchorPoint=Vector2.new(0,1),
 Position=UDim2.new(0,6,1,-ax),
@@ -36537,13 +36574,13 @@ Visible=false,
 ZIndex=5,
 },{corner(14)})
 
-local r=label(p,"Stickers",14,at)
-r.AutomaticSize=Enum.AutomaticSize.None
-r.Size=UDim2.new(1,-90,0,30)
-r.Position=UDim2.new(0,12,0,2)
+local u=label(r,"Stickers",14,at)
+u.AutomaticSize=Enum.AutomaticSize.None
+u.Size=UDim2.new(1,-90,0,30)
+u.Position=UDim2.new(0,12,0,2)
 
-local u=button({
-Parent=p,
+local v=button({
+Parent=r,
 Position=UDim2.new(1,-74,0,5),
 Size=UDim2.new(0,66,0,24),
 BackgroundColor3=as.Background,
@@ -36553,8 +36590,8 @@ TextColor3=at,
 Visible=ar.OnRemoveSticker~=nil,
 },{corner(12)})
 
-local v=ai("ScrollingFrame",{
-Parent=p,
+local x=ai("ScrollingFrame",{
+Parent=r,
 Position=UDim2.new(0,0,0,34),
 Size=UDim2.new(1,0,1,-34),
 BackgroundTransparency=1,
@@ -36572,29 +36609,29 @@ SortOrder=Enum.SortOrder.LayoutOrder,
 }),
 })
 
-local x=false
-local z={}
+local z=false
+local A={}
 
-local function setEditing(A)
-x=A
-u.Text=A and"Done"or"Edit"
-r.Text=A and"Tap a sticker to delete it"or"Stickers"
-for B,C in next,z do
-C.Visible=A
+local function setEditing(B)
+z=B
+v.Text=B and"Done"or"Edit"
+u.Text=B and"Tap a sticker to delete it"or"Stickers"
+for C,F in next,A do
+F.Visible=B
 end
 end
 
-af.AddSignal(u.MouseButton1Click,function()
-setEditing(not x)
+af.AddSignal(v.MouseButton1Click,function()
+setEditing(not z)
 end)
 
 
-local A
+local B
 
 local function closeAddDialog()
-if A then
-A:Destroy()
-A=nil
+if B then
+B:Destroy()
+B=nil
 end
 end
 
@@ -36602,7 +36639,7 @@ local function openAddDialog()
 closeAddDialog()
 as:ToggleStickers(false)
 
-A=button{
+B=button{
 Parent=av,
 Size=UDim2.new(1,0,1,0),
 BackgroundColor3=Color3.new(0,0,0),
@@ -36610,8 +36647,8 @@ BackgroundTransparency=0.4,
 ZIndex=25,
 }
 
-local B=ai("Frame",{
-Parent=A,
+local C=ai("Frame",{
+Parent=B,
 AnchorPoint=Vector2.new(0.5,0.5),
 Position=UDim2.new(0.5,0,0.5,0),
 Size=UDim2.new(0.9,0,0,236),
@@ -36619,19 +36656,19 @@ BackgroundColor3=as.OtherColor,
 Active=true,
 },{corner(14)})
 
-local function line(C,F,G,H,J)
-local L=label(B,C,F,G)
-L.AutomaticSize=Enum.AutomaticSize.None
-L.Size=UDim2.new(1,-24,0,J)
-L.Position=UDim2.new(0,12,0,H)
-return L
+local function line(F,G,H,J,L)
+local M=label(C,F,G,H)
+M.AutomaticSize=Enum.AutomaticSize.None
+M.Size=UDim2.new(1,-24,0,L)
+M.Position=UDim2.new(0,12,0,J)
+return M
 end
 
 line("New sticker",16,at,8,22)
 line("1. Open a picture (Pinterest, Imgur...)\n2. Hold it and copy the image address\n3. Paste it below",12,au,34,58)
 
-local C=ai("TextBox",{
-Parent=B,
+local F=ai("TextBox",{
+Parent=C,
 Position=UDim2.new(0,12,0,98),
 Size=UDim2.new(1,-24,0,36),
 BackgroundColor3=as.Background,
@@ -36645,101 +36682,101 @@ ClipsDescendants=true,
 FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
 },{corner(10),padding(8)})
 
-local F=line("PNG or JPG only",12,au,138,30)
+local G=line("PNG or JPG only",12,au,138,30)
 
-local function action(G,H,J,L)
-local M=button({
-Parent=B,
-Position=UDim2.new(J,J==0 and 12 or 4,1,-46),
+local function action(H,J,L,M)
+local N=button({
+Parent=C,
+Position=UDim2.new(L,L==0 and 12 or 4,1,-46),
 Size=UDim2.new(0.5,-16,0,34),
-BackgroundColor3=H,
-Text=G,
+BackgroundColor3=J,
+Text=H,
 TextSize=14,
 TextColor3=at,
 },{corner(17)})
-af.AddSignal(M.MouseButton1Click,L)
+af.AddSignal(N.MouseButton1Click,M)
 end
 
-local G=false
+local H=false
 action("Cancel",as.Background,0,closeAddDialog)
 action("Add",Color3.fromRGB(0,168,132),0.5,function()
-if G then
+if H then
 return
 end
-G=true
-F.Text="Adding..."
-local H=A
-local J,L,M=pcall(ar.OnAddSticker,(string.gsub(C.Text,"%s","")))
-G=false
-if A~=H then
+H=true
+G.Text="Adding..."
+local J=B
+local L,M,N=pcall(ar.OnAddSticker,(string.gsub(F.Text,"%s","")))
+H=false
+if B~=J then
 return
 end
-if J and L then
+if L and M then
 closeAddDialog()
 as:ToggleStickers(true)
 else
-F.Text=J and tostring(M or"Could not add it")or"Could not add it"
-F.TextColor3=Color3.fromRGB(255,130,130)
+G.Text=L and tostring(N or"Could not add it")or"Could not add it"
+G.TextColor3=Color3.fromRGB(255,130,130)
 end
 end)
 end
 
 if ar.OnAddSticker then
-local B=button({
-Parent=v,
+local C=button({
+Parent=x,
 BackgroundColor3=as.Background,
 LayoutOrder=0,
 Text="+\nAdd",
 TextSize=18,
 TextColor3=at,
 },{corner(10)})
-af.AddSignal(B.MouseButton1Click,openAddDialog)
+af.AddSignal(C.MouseButton1Click,openAddDialog)
 end
 
-local B={}
-local C
+local C={}
+local F
 
-function as.ToggleStickers(F,G)
-if G==nil then
-G=not p.Visible
+function as.ToggleStickers(G,H)
+if H==nil then
+H=not r.Visible
 end
-p.Visible=G
-if not G then
+r.Visible=H
+if not H then
 setEditing(false)
 end
 end
 
-function as.SendSticker(F,G,H)
-H=table.clone(H or{})
-H.Sticker=G
-H.Side=H.Side or"Right"
-return as:AddMessage(H)
+function as.SendSticker(G,H,J)
+J=table.clone(J or{})
+J.Sticker=H
+J.Side=J.Side or"Right"
+return as:AddMessage(J)
 end
 
 
-local function mine(F)
-F.Side="Right"
-F.Sender=ar.MyName
-F.Avatar=ar.MyAvatar
-return F
+local function mine(G)
+G.Side="Right"
+G.Sender=ar.MyName
+G.Avatar=ar.MyAvatar
+return G
 end
 
-function as.AddSticker(F,G)
-if B[G]then
+function as.AddSticker(G,H)
+if C[H]then
 return
 end
-table.insert(as.Stickers,G)
+table.insert(as.Stickers,H)
 
-local H=button({
-Parent=v,
+local J=button({
+Parent=x,
 BackgroundColor3=as.Background,
 LayoutOrder=#as.Stickers,
 },{corner(8)})
-picture(G,UDim2.new(1,0,1,0),8,H)
-B[G]=H
+picture(H,UDim2.new(1,0,1,0),8,J)
+C[H]=J
 
-local J=ai("TextLabel",{
-Parent=H,
+local L=ai("TextLabel",{
+Parent=J,
 AnchorPoint=Vector2.new(1,0),
 Position=UDim2.new(1,0,0,0),
 Size=UDim2.new(0,20,0,20),
@@ -36747,57 +36784,57 @@ BackgroundColor3=Color3.fromRGB(200,50,60),
 Text="X",
 TextSize=12,
 TextColor3=Color3.new(1,1,1),
-Visible=x,
+Visible=z,
 ZIndex=2,
 },{corner(10)})
-z[G]=J
+A[H]=L
 
-af.AddSignal(H.MouseButton1Click,function()
-if x then
-as:RemoveSticker(G)
-af.SafeCallback(ar.OnRemoveSticker,G)
+af.AddSignal(J.MouseButton1Click,function()
+if z then
+as:RemoveSticker(H)
+af.SafeCallback(ar.OnRemoveSticker,H)
 return
 end
 as:ToggleStickers(false)
 
-local L=C and C.Text or""
-if not string.match(L,"%S")then
-L=""
-elseif C then
-C.Text=""
+local M=F and F.Text or""
+if not string.match(M,"%S")then
+M=""
+elseif F then
+F.Text=""
 end
 if as.AutoAdd then
-as:SendSticker(G,mine{Text=L})
+as:SendSticker(H,mine{Text=M})
 end
-af.SafeCallback(as.OnSticker,G,L)
+af.SafeCallback(as.OnSticker,H,M)
 end)
 end
 
-function as.RemoveSticker(F,G)
-local H=B[G]
-if H then
-H:Destroy()
-B[G]=nil
-z[G]=nil
-table.remove(as.Stickers,table.find(as.Stickers,G))
+function as.RemoveSticker(G,H)
+local J=C[H]
+if J then
+J:Destroy()
+C[H]=nil
+A[H]=nil
+table.remove(as.Stickers,table.find(as.Stickers,H))
 end
 end
 
-for F,G in next,ar.Stickers or{}do
-as:AddSticker(G)
+for G,H in next,ar.Stickers or{}do
+as:AddSticker(H)
 task.wait(0.01)
 end
 
 if as.ShowInput then
-local F=ai("Frame",{
+local G=ai("Frame",{
 Parent=av,
 Position=UDim2.new(0,6,1,-45),
 Size=UDim2.new(1,-58,0,40),
 BackgroundColor3=as.OtherColor,
 },{corner(20)})
 
-local G=button{
-Parent=F,
+local H=button{
+Parent=G,
 Position=UDim2.new(0,4,0,4),
 Size=UDim2.new(0,32,0,32),
 BackgroundTransparency=1,
@@ -36806,8 +36843,8 @@ TextSize=20,
 TextColor3=at,
 }
 
-local H=ai("TextBox",{
-Parent=F,
+local J=ai("TextBox",{
+Parent=G,
 Position=UDim2.new(0,40,0,0),
 Size=UDim2.new(1,-50,1,0),
 BackgroundTransparency=1,
@@ -36822,7 +36859,7 @@ ClipsDescendants=true,
 FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
 })
 
-local J=button({
+local L=button({
 Parent=av,
 Position=UDim2.new(1,-46,1,-45),
 Size=UDim2.new(0,40,0,40),
@@ -36832,32 +36869,32 @@ TextSize=18,
 TextColor3=at,
 },{corner(20)})
 
-C=H
+F=J
 
-af.AddSignal(G.MouseButton1Click,function()
+af.AddSignal(H.MouseButton1Click,function()
 as:ToggleStickers()
 end)
 
 
-af.AddSignal(H.Focused,function()
+af.AddSignal(J.Focused,function()
 as:ToggleStickers(false)
 end)
 
 local function send()
-local L=H.Text
-if not string.match(L,"%S")then
+local M=J.Text
+if not string.match(M,"%S")then
 return
 end
-H.Text=""
+J.Text=""
 if as.AutoAdd then
-as:AddMessage(mine{Text=L})
+as:AddMessage(mine{Text=M})
 end
-af.SafeCallback(as.Callback,L)
+af.SafeCallback(as.Callback,M)
 end
 
-af.AddSignal(J.MouseButton1Click,send)
-af.AddSignal(H.FocusLost,function(L)
-if L then
+af.AddSignal(L.MouseButton1Click,send)
+af.AddSignal(J.FocusLost,function(M)
+if M then
 send()
 end
 end)
