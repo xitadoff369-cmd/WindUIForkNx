@@ -254,6 +254,13 @@ function Element:New(Config)
 			if msg.Tag then
 				nameWidth = nameWidth + textWidth(msg.Tag.Text, 13) + 14
 			end
+			if msg.Reply then
+				nameWidth = math.max(
+					nameWidth,
+					textWidth(msg.Reply.Sender, 12) + 16,
+					math.min(textWidth(msg.Reply.Text, 12) + 16, 220)
+				)
+			end
 			needed = math.max(needed, nameWidth, 60)
 			needed = math.max(needed, msg.Sticker and STICKER or 0)
 			width = math.min(width, needed + PAD * 2 + 12)
@@ -416,6 +423,7 @@ function Element:New(Config)
 			Avatar = data.Avatar,
 			Sticker = data.Sticker,
 			Tag = data.Tag, -- { Text = "Owner", Color = Color3 }
+			Reply = data.Reply, -- { Sender, Text } del mensaje citado
 		}
 		msg.StickerOnly = msg.Sticker ~= nil and msg.Text == ""
 
@@ -487,12 +495,34 @@ function Element:New(Config)
 			end
 		end
 
+		if msg.Reply then
+			local quote = New("Frame", {
+				Parent = msg.Bubble,
+				Size = UDim2.new(1, 0, 0, 36),
+				BackgroundColor3 = Color3.new(0, 0, 0),
+				BackgroundTransparency = 0.7,
+				LayoutOrder = 2,
+			}, { corner(6) })
+
+			local function quoteLine(text, color, y)
+				local line = label(quote, text, 12, color)
+				line.AutomaticSize = Enum.AutomaticSize.None
+				line.TextWrapped = false
+				line.TextTruncate = Enum.TextTruncate.AtEnd
+				line.Size = UDim2.new(1, -12, 0, 15)
+				line.Position = UDim2.new(0, 8, 0, y)
+			end
+
+			quoteLine(msg.Reply.Sender, Color3.fromRGB(129, 212, 250), 3)
+			quoteLine(msg.Reply.Text, gray, 18)
+		end
+
 		if msg.Sticker then
 			local holder = New("Frame", {
 				Parent = msg.Bubble,
 				Size = UDim2.new(0, STICKER, 0, STICKER),
 				BackgroundTransparency = 1,
-				LayoutOrder = 2,
+				LayoutOrder = 3,
 			})
 			picture(msg.Sticker, UDim2.new(1, 0, 1, 0), 8, holder)
 		end
@@ -504,7 +534,7 @@ function Element:New(Config)
 			data.TextColor or white,
 			msg.IsSystem and Enum.TextXAlignment.Center or nil
 		)
-		Body.LayoutOrder = 3
+		Body.LayoutOrder = 4
 		Body.Visible = msg.Text ~= ""
 
 		local Holder = New("Frame", {
@@ -513,11 +543,11 @@ function Element:New(Config)
 			AutomaticSize = "Y",
 			BackgroundTransparency = 1,
 			Visible = false,
-			LayoutOrder = 4,
+			LayoutOrder = 5,
 		}, { list(Config.Tab and Config.Tab.Gap or 4) })
 
 		if not msg.IsSystem and data.Time ~= false then
-			label(msg.Bubble, data.Time or os.date("%H:%M"), 11, gray, Enum.TextXAlignment.Right).LayoutOrder = 5
+			label(msg.Bubble, data.Time or os.date("%H:%M"), 11, gray, Enum.TextXAlignment.Right).LayoutOrder = 6
 		end
 
 		if not msg.IsSystem then
@@ -596,6 +626,63 @@ function Element:New(Config)
 			msg.Row:Destroy()
 			task.wait(0.01)
 		end
+	end
+
+	-- Barra "respondiendo a..." encima de la caja de texto
+	local ReplyBar
+
+	function Chat:SetReplyBar(name, text, onCancel)
+		if ReplyBar then
+			ReplyBar:Destroy()
+			ReplyBar = nil
+		end
+		Scroll.Size = UDim2.new(1, 0, 1, -(top + bottom + (name and 42 or 0)))
+		if not name then
+			return
+		end
+
+		ReplyBar = New("Frame", {
+			Parent = Main,
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.new(0, 8, 1, -bottom),
+			Size = UDim2.new(1, -16, 0, 40),
+			BackgroundColor3 = Chat.OtherColor,
+			ZIndex = 4,
+		}, { corner(8) })
+
+		local function barLine(content, color, y)
+			local line = label(ReplyBar, content, 12, color)
+			line.AutomaticSize = Enum.AutomaticSize.None
+			line.TextWrapped = false
+			line.TextTruncate = Enum.TextTruncate.AtEnd
+			line.Size = UDim2.new(1, -48, 0, 16)
+			line.Position = UDim2.new(0, 10, 0, y)
+		end
+
+		barLine("Replying to " .. name, Color3.fromRGB(129, 212, 250), 4)
+		barLine(text, gray, 20)
+
+		local Cancel = button({
+			Parent = ReplyBar,
+			Position = UDim2.new(1, -36, 0, 4),
+			Size = UDim2.new(0, 32, 0, 32),
+			BackgroundTransparency = 1,
+			Text = "X",
+			TextSize = 14,
+			TextColor3 = white,
+		})
+		Creator.AddSignal(Cancel.MouseButton1Click, function()
+			Chat:SetReplyBar(nil)
+			if onCancel then
+				Creator.SafeCallback(onCancel)
+			end
+		end)
+		Chat:ScrollToBottom()
+	end
+
+	-- Notificación de la ventana
+	function Chat:Notify(title, content, duration)
+		Config.WindUI:Notify({ Title = title, Content = content, Duration = duration or 4 })
 	end
 
 	function Chat:SetTitle(title)
