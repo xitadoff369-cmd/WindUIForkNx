@@ -35218,6 +35218,84 @@ local ai={}
 
 function ai.New(ak,al)
 local am={
+__type="ImageButton",
+Image=al.Image or"",
+Callback=al.Callback or function()end,
+Locked=al.Locked or false,
+}
+
+
+local an=al.Window
+local ao=an.ElementConfig.UIPadding
+local ap=al.Size=="Small"and-8 or al.Size=="Large"and 8 or 0
+local aq=math.max(20,17+(an.NewElements and ao or 0)+ap)+ao*2
+local ar=math.floor(aq*2.5)
+local as=al.Radius or an.ElementConfig.UICorner
+
+
+local at=af("Frame",{
+Size=UDim2.new(1,0,0,ar),
+AutomaticSize="Y",
+BackgroundTransparency=1,
+Parent=al.Parent,
+})
+
+local au=af("ImageButton",{
+Size=UDim2.new(1,0,0,ar),
+BackgroundTransparency=1,
+Parent=at,
+})
+
+local av
+local function SetPicture(aw)
+if av then
+av:Destroy()
+end
+av=aa.Image(aw,aw,as,an.Folder,"ImageButton",false)
+av.Size=UDim2.new(1,0,1,0)
+av.Parent=au
+end
+SetPicture(am.Image)
+
+am.ElementFrame=at
+
+function am.SetImage(aw,ax)
+am.Image=ax
+SetPicture(ax)
+end
+
+function am.Lock(aw)
+am.Locked=true
+end
+
+function am.Unlock(aw)
+am.Locked=false
+end
+
+function am.Destroy(aw)
+at:Destroy()
+end
+
+aa.AddSignal(au.MouseButton1Click,function()
+if not am.Locked then
+task.spawn(function()
+aa.SafeCallback(am.Callback)
+end)
+end
+end)
+
+return am.__type,am
+end
+
+return ai end function a.ac()
+
+local aa=a.load'j'
+local af=aa.New
+
+local ai={}
+
+function ai.New(ak,al)
+local am={
 __type="Group",
 Elements={},
 ElementFrame=nil,
@@ -35295,7 +35373,7 @@ al.Tab
 return am.__type,am
 end
 
-return ai end function a.ac()
+return ai end function a.ad()
 local aa=a.load'j'
 local af=aa.New
 
@@ -35395,7 +35473,7 @@ end
 return am.__type,am
 end
 
-return ai end function a.ad()
+return ai end function a.ae()
 
 local aa=a.load'j'
 local af=aa.New
@@ -35482,7 +35560,7 @@ al.Tab
 return am.__type,am
 end
 
-return ai end function a.ae()
+return ai end function a.af()
 local aa=(cloneref or clonereference or function(aa)
 return aa
 end)
@@ -35718,7 +35796,7 @@ ao.Main=at
 return ao.__type,ao
 end
 
-return al end function a.af()
+return al end function a.ag()
 
 local aa=game:GetService"TextService"
 
@@ -36903,7 +36981,7 @@ end
 return as.__type,as
 end
 
-return ak end function a.ag()
+return ak end function a.ah()
 
 return{
 Elements={
@@ -36921,12 +36999,13 @@ Section=a.load'Z',
 Divider=a.load'S',
 Space=a.load'_',
 Image=a.load'aa',
-Group=a.load'ab',
-HStack=a.load'ac',
-VStack=a.load'ad',
-Viewport=a.load'ae',
+ImageButton=a.load'ab',
+Group=a.load'ac',
+HStack=a.load'ad',
+VStack=a.load'ae',
+Viewport=a.load'af',
 
-ChatBox=a.load'af',
+ChatBox=a.load'ag',
 },
 Load=function(aa,af,ai,ak,al,am,an,ao,ap)
 for aq,ar in next,ai do
@@ -37054,7 +37133,7 @@ end
 end
 end
 end,
-}end function a.ah()
+}end function a.ai()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -37628,7 +37707,7 @@ end
 
 
 
-local aB=a.load'ag'
+local aB=a.load'ah'
 
 aB.Load(
 as,
@@ -37824,7 +37903,7 @@ ap.OnChangeFunc(ar)
 end
 end
 
-return ap end function a.ai()
+return ap end function a.aj()
 
 local aa={}
 
@@ -37833,7 +37912,7 @@ local af=a.load'j'
 local ai=af.New
 local ak=af.Tween
 
-local al=a.load'ah'
+local al=a.load'ai'
 
 function aa.New(am,an,ao,ap,aq)
 local ar={
@@ -38003,7 +38082,7 @@ return ar
 end
 
 
-return aa end function a.aj()
+return aa end function a.ak()
 return{
 Tab="table-of-contents",
 Paragraph="type",
@@ -38016,7 +38095,7 @@ Dropdown="chevrons-up-down",
 Code="terminal",
 Colorpicker="palette",
 ProgressBar="chart-bar",
-}end function a.ak()
+}end function a.al()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -38041,7 +38120,7 @@ Radius=22,
 Width=400,
 MaxHeight=380,
 
-Icons=a.load'aj',
+Icons=a.load'ak',
 }
 
 local aq=ak("TextBox",{
@@ -38559,7 +38638,7 @@ end)
 return ap
 end
 
-return af end function a.al()
+return af end function a.am()
 
 
 
@@ -40236,8 +40315,8 @@ if aw.OpenButton and typeof(aw.OpenButton)=="table"then
 aw:EditOpenButton(aw.OpenButton)
 end
 
-local F=a.load'ah'
-local G=a.load'ai'
+local F=a.load'ai'
+local G=a.load'aj'
 local H=F.Init(aw,av.WindUI,av.WindUI.TooltipGui)
 H:OnChange(function(J)
 aw.CurrentTab=J
@@ -40694,7 +40773,7 @@ end)
 
 
 if not aw.HideSearchBar then
-local R=a.load'ak'
+local R=a.load'al'
 local S=false
 
 
@@ -41092,7 +41171,7 @@ aa:SetTheme"Dark"
 aa:SetLanguage(as.Language)
 
 function aa.CreateWindow(az,aA)
-local aB=a.load'al'
+local aB=a.load'am'
 
 if not am:IsStudio()and writefile then
 if not isfolder"WindUI"then
