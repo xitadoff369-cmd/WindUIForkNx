@@ -40,6 +40,11 @@ function Element:New(Config)
 		end
 		Picture = Creator.Image(image, image, Radius, Window.Folder, "ImageButton", false)
 		Picture.Size = UDim2.new(1, 0, 1, 0)
+		local Label = Picture:FindFirstChild("ImageLabel")
+		if Label then
+			-- "Fit": imagen completa sin deformar | "Stretch": llena todo el boton
+			Label.ScaleType = Enum.ScaleType[Config.ScaleType or "Fit"]
+		end
 		Picture.Parent = Button
 	end
 	SetPicture(Module.Image)
