@@ -14,6 +14,7 @@ return {
 		Divider = require("./Divider"),
 		Space = require("./Space"),
 		Image = require("./Image"),
+		ImageButton = require("./ImageButton"),
 		Group = require("./Group"),
 		HStack = require("./HStack"),
 		VStack = require("./VStack"),
