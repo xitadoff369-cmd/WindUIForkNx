@@ -35253,6 +35253,11 @@ av:Destroy()
 end
 av=aa.Image(aw,aw,as,an.Folder,"ImageButton",false)
 av.Size=UDim2.new(1,0,1,0)
+local ax=av:FindFirstChild"ImageLabel"
+if ax then
+
+ax.ScaleType=Enum.ScaleType[al.ScaleType or"Fit"]
+end
 av.Parent=au
 end
 SetPicture(am.Image)
